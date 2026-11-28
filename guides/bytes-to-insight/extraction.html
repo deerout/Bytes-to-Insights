@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Information Extraction — From Bytes to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t"><a href="index.html">Unstructured and Specialized Files on Databricks</a><span>Information extraction</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button><button id="navOutline" type="button" title="Show the subsections under each section">Detailed outline</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">File storage and related concepts<span class="gs">Volumes, credentials</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="storage.html#volumes" data-sec>Volumes and file paths</a>
+      <a href="storage.html#managed-external" data-sec>Managed and external volumes</a>
+      <a href="storage.html#credentials" data-sec>The credential chain</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Files into tables<span class="gs">Arrival, FILE type, Auto Loader, lifecycle</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="files-into-tables.html#arrival" data-sec>How files arrive</a>
+      <a href="files-into-tables.html#file-type" data-sec>Files as rows: the FILE type</a>
+      <a href="files-into-tables.html#auto-loader" data-sec>Incremental discovery with Auto Loader</a>
+      <a href="files-into-tables.html#lifecycle" data-sec>File lifecycle and retention</a>
+      <a href="files-into-tables.html#file-registry" data-sec>The file registry</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Information extraction<span class="gs">Five approaches, scale</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="extraction.html#choosing" data-sec>Choosing an extraction approach</a>
+      <a href="extraction.html#practice" data-sec>The approaches in practice</a>
+      <a href="extraction.html#scale" data-sec>Running parsers at scale</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Reference architecture<span class="gs">Supplier invoices end to end</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="architecture.html#scenario" data-sec>Scenario and design</a>
+      <a href="architecture.html#workflow" data-sec>Registry and parse workflow</a>
+      <a href="architecture.html#access" data-sec>Access and operations</a>
+      <a href="architecture.html#refs" data-sec>Documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section class="part" style="border-top:0;padding-top:16px">
+  <div class="eyebrow">Extraction</div>
+  <h1>Information extraction</h1>
+  <p class="lede">The registry knows a file exists. Extraction opens it and turns its contents into typed rows. This section describes five approaches, explains which kinds of files and use cases each one fits, shows what goes in and what comes out, and covers what matters when they run on thousands of files.</p>
+  <div class="map rv" data-focus="p3"></div>
+  <div class="maplegend"><span><i class="hl"></i>Covered here</span><span><i class="done"></i>Covered earlier</span><span><i></i>Covered later</span></div>
+</section>
+
+<section class="sec" id="choosing">
+  <div class="eyebrow">Information extraction</div>
+  <h2>Choosing an extraction approach</h2>
+  <p class="lede">This guide walks through five approaches. They are not the only ones possible; together they span the range from no parser code to a custom Spark data source, so you can match one to the complexity of your files, the libraries available for them, and the volume you run. Every approach receives a file, or a reference to one, and returns rows.</p>
+
+  <div class="label">File families and what reads them</div>
+  <div class="dom">
+    <div class="card z rv"><h3>Documents</h3><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PPTX</span><p class="sub mt">AI functions, pypdf, Docling</p></div>
+    <div class="card z rv"><h3>Images and scans</h3><span class="fmt">JPG</span><span class="fmt">PNG</span><span class="fmt">TIFF</span><p class="sub mt">AI functions, OCR engines, Pillow</p></div>
+    <div class="card z rv"><h3>Geospatial</h3><span class="fmt">GeoTIFF</span><span class="fmt">Shapefile</span><span class="fmt">LAS/LAZ</span><p class="sub mt">rasterio, GeoPandas, laspy</p></div>
+    <div class="card z rv"><h3>Scientific</h3><span class="fmt">NetCDF</span><span class="fmt">HDF5</span><span class="fmt">GRIB2</span><p class="sub mt">xarray, h5py, cfgrib</p></div>
+    <div class="card z rv"><h3>Healthcare</h3><span class="fmt">DICOM</span><span class="fmt">HL7 v2</span><span class="fmt">X12</span><p class="sub mt">pydicom, HL7 and X12 parsers</p></div>
+    <div class="card z rv"><h3>Mainframe</h3><span class="fmt">EBCDIC</span><span class="fmt">fixed-width</span><p class="sub mt">copybook-driven decoders</p></div>
+    <div class="card z rv"><h3>Utility devices</h3><span class="fmt">COMTRADE</span><span class="fmt">PQDIF</span><span class="fmt">meter binary</span><p class="sub mt">open-source readers or the vendor's SDK</p></div>
+    <div class="card z rv"><h3>Audio</h3><span class="fmt">MP3</span><span class="fmt">WAV</span><span class="fmt">FLAC</span><p class="sub mt">ai_transcribe, speech models</p></div>
+  </div>
+
+  <div class="label mt2">Five approaches covered in this guide, from least to most code</div>
+  <div class="ladder">
+    <div class="card z rv"><div class="w">model, SQL function</div><h3>ai_parse_document + ai_extract</h3><p>Documents and images to text, tables and layout; then named fields. No parser code.</p></div>
+    <div class="card z rv"><div class="w">1 file &rarr; 1 result</div><h3>Python UDF</h3><p>Your library, called once per file. Returns a value or a struct of fields.</p></div>
+    <div class="card z rv"><div class="w">1 file &rarr; many rows</div><h3>Python UDTF</h3><p>Yields one row per page, record, line item, frame or archive entry.</p></div>
+    <div class="card z rv"><div class="w">batches of files</div><h3>mapInPandas</h3><p>One call per batch of files, so a heavy model or engine loads once per task.</p></div>
+    <div class="card z rv"><div class="w">a reusable format</div><h3>Python Data Source</h3><p><code>spark.read.format("invoice_pdf")</code> with your own task planning and an optional streaming reader.</p></div>
+  </div>
+  <div class="scale"><span>less code, less control</span><span>more code, more control</span></div>
+
+  <div class="subh" data-toc="What fits where">What fits where</div>
+  <table class="t rv">
+    <tr><th>Approach</th><th>Input</th><th>Output per file</th><th>Fits</th><th>Watch</th></tr>
+    <tr><td>ai_parse_document + ai_extract</td><td>FILE or BINARY</td><td>one VARIANT, then fields</td><td>Documents and images whose layout varies by sender, scans, handwriting</td><td>Per-document cost; model output can be wrong; supported formats only (below)</td></tr>
+    <tr><td>Python UDF</td><td>FileRef</td><td>one value or struct</td><td>Fixed layouts; one result per file such as header fields, a hash, image dimensions</td><td>One Python call per file; setup inside the function repeats per call</td></tr>
+    <tr><td>Python UDTF</td><td>FileRef</td><td>any number of rows</td><td>Pages, line items, records, frames, archive entries; callable from SQL with LATERAL</td><td>Output schema fixed up front</td></tr>
+    <tr><td>mapInPandas</td><td>pandas batches of FileRefs</td><td>any rows</td><td>Expensive setup: OCR engines, layout models such as Docling, licensed libraries</td><td>Batch memory: a batch holds several decoded files at once</td></tr>
+    <tr><td>Python Data Source</td><td>paths or options</td><td>any rows</td><td>A format several teams reuse; packing files by size; splitting large files into chunks; streaming reads</td><td>More code to own and test</td></tr>
+  </table>
+
+  <div class="g2 mt">
+    <div class="card info z rv" data-toc="What the AI functions read"><h3>What the AI functions read</h3><p>The AI functions cover a defined set of formats, not every file type.</p><ul>
+      <li><code>ai_parse_document</code>: PDF, JPG/JPEG, PNG, DOC/DOCX and PPT/PPTX, up to 100 MB and 500 pages per document. Returns a VARIANT with typed elements (text, tables, figures) and their positions; version 2.0 represents tables as HTML.</li>
+      <li><code>ai_extract</code>: takes the parsed output (or text) and a list of field names, and returns those fields.</li>
+      <li><code>ai_transcribe</code>: audio in MP3, WAV, FLAC, Opus and M4A; video is not supported.</li></ul>
+      <p class="mt">NetCDF, DICOM, GeoTIFF, EBCDIC, COMTRADE or a vendor binary need their own library in one of the other four approaches. <a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document" target="_blank" rel="noopener">ai_parse_document reference</a></p></div>
+    <div class="card z rv" data-toc="Docling"><h3>Docling: an open-source document parser</h3><p>Docling is an open-source Python library from IBM Research that converts PDF, DOCX, PPTX, XLSX, HTML and images into a structured document: layout, reading order, tables and optional OCR, exported as Markdown or JSON. It runs on your own compute, so there is no per-document model charge, and its output is the same on every run for the same version.</p><p>It loads layout and table models when a converter is created, which takes seconds. Create the converter once per task, which is what mapInPandas is for (example in <a href="#practice">The approaches in practice</a>). Pin the version and install it on executors. <a href="https://github.com/docling-project/docling" target="_blank" rel="noopener">Docling on GitHub</a></p></div>
+  </div>
+
+  <div class="subh" data-toc="Questions that pick the approach">Questions that pick the approach</div>
+  <div class="qs">
+    <div class="card z rv"><h3>Is the layout fixed?</h3><p>Same template every time: write a deterministic parser once (UDF, UDTF). Varies by sender or is a scan: <code>ai_parse_document</code> + <code>ai_extract</code>, with a parse status and a review step.</p></div>
+    <div class="card z rv"><h3>Does a library exist?</h3><p>The AI functions read documents, images and audio only. Specialized formats need their own library in a UDF, UDTF, mapInPandas or a data source.</p></div>
+    <div class="card z rv"><h3>One row or many?</h3><p>One result per file: UDF. One row per page, record or entry: UDTF, mapInPandas or a data source.</p></div>
+    <div class="card z rv"><h3>How heavy is setup?</h3><p>Loading a model or engine per file is wasteful. mapInPandas or a data source loads it once per task.</p></div>
+    <div class="card z rv"><h3>How large is one decoded file?</h3><p>If one file fits comfortably in a task's memory, any approach works. If not, split it: a data source can plan slices such as page ranges, time steps or raster windows.</p></div>
+    <div class="card z rv"><h3>Who reuses it?</h3><p>One pipeline: a function next to the code. Several teams: package it as a Python Data Source or a shared wheel.</p></div>
+  </div>
+  <div class="card ok mt z rv"><p style="margin:0">A common combination: a deterministic parser for the templates you know, and <code>ai_parse_document</code> + <code>ai_extract</code> as a fallback for files where the parser reports a failure. You pay model cost only for the exceptions.</p></div>
+</section>
+
+<section class="sec" id="practice">
+  <div class="eyebrow">Information extraction</div>
+  <h2>The approaches in practice</h2>
+  <p class="lede">The examples focus on what goes in and what comes out. Parsing logic is left as a placeholder, because it depends on your format and library. All of them read <a href="files-into-tables.html#file-registry">the file registry</a>. Inside Python, a FILE value arrives as a <code>FileRef</code>: <code>open()</code> returns a binary stream, <code>as_local_file()</code> returns a local path for libraries that need one, and <code>uri</code>, <code>size</code> and <code>content_type</code> give the metadata.</p>
+
+  <div class="subh" data-toc="AI functions"><span class="step">1</span>ai_parse_document + ai_extract</div>
+  <div class="card z rv">
+<pre class="code">fields = <span class="s">'["supplier_name", "invoice_number", "invoice_date", "total_due"]'</span>
+
+ai_df = (
+    spark.read.table(<span class="s">"bronze.file_vendor.invoice_file_registry"</span>)
+    .selectExpr(
+        <span class="s">"path"</span>,
+        <span class="s">"ai_parse_document(file, map('version', '2.0')) AS doc"</span>,
+    )
+    .selectExpr(
+        <span class="s">"path"</span>,
+        <span class="s">"doc:error_status AS parse_error"</span>,
+        <span class="s">f"ai_extract(doc, '{fields}') AS extracted"</span>,
+    )
+)</pre>
+    <table class="out"><tr><th>path</th><th>parse_error</th><th>extracted</th></tr>
+      <tr><td>&hellip;/inv_001.pdf</td><td>null</td><td>{supplier_name: "Northwind Parts", invoice_number: "INV-1001", invoice_date: "2026-11-03", total_due: "1,250.00"}</td></tr></table>
+    <p class="sub mt">The FILE column goes straight in; a BINARY <code>content</code> column from <code>binaryFile</code> works too. Output values are illustrative; check the reference for the exact response shape.</p></div>
+
+  <div class="subh" data-toc="UDF and UDTF"><span class="step">2</span><span class="step">3</span>Python UDF and Python UDTF</div>
+  <p class="sub">Both run your own library on one file at a time, and both can parse the same invoice. The difference is the shape of the result. A UDF returns exactly one value per file, so it fits header-level fields. A UDTF returns any number of rows per file, so it fits line items, pages or archive entries. A UDF can return an array of structs that you then explode, but a UDTF is clearer when one file produces many rows, and it can be called from SQL.</p>
+  <div class="g2">
+    <div class="card z rv"><h3>UDF: one file in, one struct out</h3>
+      <div class="io"><div class="iof">inv_001.pdf<small>FileRef</small></div><div class="ioa"></div>
+        <table class="out"><tr><th>invoice_number</th><th>total_due</th><th>parse_status</th></tr><tr><td>INV-1001</td><td>1,250.00</td><td>parsed</td></tr></table></div>
+<pre class="code"><span class="k">@udf</span>(
+    returnType=(
+        <span class="s">"struct&lt;invoice_number:string, total_due:string, "</span>
+        <span class="s">"parse_status:string, parse_error:string&gt;"</span>
+    )
+)
+<span class="k">def</span> parse_invoice(file):
+    <span class="k">try</span>:
+        <span class="k">with</span> file.open() <span class="k">as</span> fh:
+            header = read_invoice_header(fh)
+        <span class="k">return</span> (header[<span class="s">"number"</span>], header[<span class="s">"total"</span>], <span class="s">"parsed"</span>, <span class="k">None</span>)
+    <span class="k">except</span> Exception <span class="k">as</span> exc:
+        <span class="k">return</span> (<span class="k">None</span>, <span class="k">None</span>, <span class="s">"failed"</span>, str(exc)[:500])
+
+
+registry.select(<span class="s">"path"</span>, parse_invoice(<span class="s">"file"</span>).alias(<span class="s">"doc"</span>))</pre></div>
+    <div class="card z rv"><h3>UDTF: one file in, many rows out</h3>
+      <div class="io"><div class="iof">inv_001.pdf<small>FileRef</small></div><div class="ioa"></div>
+        <table class="out"><tr><th>line_num</th><th>item_desc</th><th>line_amt</th></tr><tr><td>1</td><td>Transformer bushing</td><td>900.00</td></tr><tr><td>2</td><td>Freight</td><td>350.00</td></tr></table></div>
+<pre class="code"><span class="k">@udtf</span>(returnType=<span class="s">"line_num int, item_desc string, line_amt string"</span>)
+<span class="k">class</span> invoice_line_items:
+    <span class="k">def</span> eval(self, file):
+        path = str(file.as_local_file())
+        <span class="k">for</span> idx, line <span class="k">in</span> enumerate(read_line_items(path), start=1):
+            <span class="k">yield</span> idx, line[<span class="s">"desc"</span>], line[<span class="s">"amount"</span>]
+
+
+spark.udtf.register(<span class="s">"invoice_line_items"</span>, invoice_line_items)
+spark.sql(
+    <span class="s">"""
+    SELECT r.path, l.*
+    FROM bronze.file_vendor.invoice_file_registry r,
+         LATERAL invoice_line_items(r.file) l
+    """</span>
+)</pre></div>
+  </div>
+
+  <div class="subh" data-toc="Where functions live">Where UDFs and UDTFs live</div>
+  <table class="t rv">
+    <tr><th style="width:150px"></th><th>Session-scoped</th><th>Unity Catalog</th></tr>
+    <tr><td>Defined with</td><td><code>@udf</code>, <code>@udtf</code>, <code>spark.udtf.register</code> in a notebook, job or pipeline source file</td><td><code>CREATE FUNCTION ... LANGUAGE PYTHON</code>; UDTFs use <code>RETURNS TABLE (...)</code></td></tr>
+    <tr><td>Visible to</td><td>The current SparkSession only; gone when it ends</td><td>Anyone granted EXECUTE, across notebooks, jobs and SQL warehouses</td></tr>
+    <tr><td>Governance</td><td>Lives with the code in Git</td><td>Owner, grants and lineage in Unity Catalog</td></tr>
+    <tr><td>FILE contents</td><td>Can read contents with <code>open()</code> and <code>as_local_file()</code></td><td>Can read FILE metadata, not contents</td></tr>
+    <tr><td>Use for</td><td>Parsers that open files</td><td>Shared logic over metadata or parsed values, such as a normalization or validation function</td></tr>
+  </table>
+  <p class="sub mt">Python UDTFs in Unity Catalog run on serverless notebooks and jobs, standard access mode clusters, and pro or serverless SQL warehouses. <a href="https://docs.databricks.com/aws/en/udf/udtf-unity-catalog" target="_blank" rel="noopener">UDTFs in Unity Catalog</a></p>
+
+  <div class="subh" data-toc="mapInPandas"><span class="step">4</span>mapInPandas: setup once per task</div>
+  <div class="card z rv">
+    <p>Spark hands your function an iterator of pandas DataFrames for each task. Anything created before the loop, such as a model, an OCR engine or a licensed library session, is created once per task and reused for every file in it. The example uses Docling to turn each PDF into Markdown.</p>
+    <div class="io" style="grid-template-columns:200px 40px 1fr"><div class="iof">batch of FileRefs<small>inv_001.pdf, inv_002.pdf, ...</small></div><div class="ioa"></div>
+      <table class="out"><tr><th>path</th><th>markdown</th></tr><tr><td>&hellip;/inv_001.pdf</td><td># Invoice INV-1001 | Qty | Description | Amount | ...</td></tr><tr><td>&hellip;/inv_002.pdf</td><td># Invoice INV-1002 ...</td></tr></table></div>
+<pre class="code"><span class="k">import</span> pandas <span class="k">as</span> pd
+
+
+<span class="k">def</span> convert_documents(batches):
+    <span class="k">from</span> docling.document_converter <span class="k">import</span> DocumentConverter
+
+    <span class="c"># Load models once per task, then reuse across batches</span>
+    converter = DocumentConverter()
+    <span class="k">for</span> batch <span class="k">in</span> batches:
+        out = [
+            (
+                path,
+                converter.convert(str(file_ref.as_local_file()))
+                .document.export_to_markdown(),
+            )
+            <span class="k">for</span> path, file_ref <span class="k">in</span> zip(batch[<span class="s">"path"</span>], batch[<span class="s">"file"</span>])
+        ]
+        <span class="k">yield</span> pd.DataFrame(out, columns=[<span class="s">"path"</span>, <span class="s">"markdown"</span>])
+
+
+markdown_df = (
+    spark.read.table(<span class="s">"bronze.file_vendor.invoice_file_registry"</span>)
+    .select(<span class="s">"path"</span>, <span class="s">"file"</span>)
+    .mapInPandas(convert_documents, schema=<span class="s">"path string, markdown string"</span>)
+)</pre>
+    <p class="sub mt">The same shape works for an OCR engine, an image model or a scientific reader: create it before the loop, use it inside. Wrap each file in try/except as in the UDF so one bad file does not fail the task.</p></div>
+
+  <div class="subh" data-toc="Python Data Source"><span class="step">5</span>Python Data Source: your own format and task planning</div>
+  <div class="card z rv">
+    <p>A data source makes your parser look like a built-in format: <code>spark.read.format("invoice_pdf")</code>. You control how work is split into tasks, which matters for large files or uneven sizes.</p>
+<pre class="code"><span class="k">from</span> pyspark.sql.datasource <span class="k">import</span> DataSource, DataSourceReader, InputPartition
+
+
+<span class="k">class</span> InvoicePdfReader(DataSourceReader):
+    <span class="k">def</span> __init__(self, options):
+        self.options = options
+
+    <span class="k">def</span> partitions(self):
+        <span class="c"># Runs on driver: plan tasks by count, bytes, or slices</span>
+        <span class="k">return</span> [InputPartition(group) <span class="k">for</span> group <span class="k">in</span> plan_groups(self.options)]
+
+    <span class="k">def</span> read(self, partition):
+        <span class="c"># Runs on executor: parse one group and yield tuples</span>
+        <span class="k">for</span> path <span class="k">in</span> partition.value:
+            <span class="k">yield from</span> parse_file(path)
+
+
+<span class="k">class</span> InvoicePdf(DataSource):
+    <span class="k">@classmethod</span>
+    <span class="k">def</span> name(cls):
+        <span class="k">return</span> <span class="s">"invoice_pdf"</span>
+
+    <span class="k">def</span> schema(self):
+        <span class="k">return</span> <span class="s">"path string, invoice_number string, total_due string"</span>
+
+    <span class="k">def</span> reader(self, schema):
+        <span class="k">return</span> InvoicePdfReader(self.options)
+
+
+spark.dataSource.register(InvoicePdf)
+df = spark.read.format(<span class="s">"invoice_pdf"</span>).option(<span class="s">"paths"</span>, paths_json).load()</pre>
+    <p class="sub mt"><code>partitions()</code> runs on the driver; <code>read()</code> runs on executors. Pass settings as reader options, since module-level variables are captured when the source is registered. Implement <code>DataSourceStreamReader</code> for a streaming version. FILE <code>uri</code> values carry a <code>dbfs:</code> prefix; strip it before passing a path to a Python library.</p></div>
+
+  <div class="subh" data-toc="In Lakeflow pipelines">Using the approaches in Lakeflow pipelines</div>
+  <table class="t rv">
+    <tr><th style="width:220px">Approach</th><th>In a pipeline</th></tr>
+    <tr><td>ai_parse_document + ai_extract</td><td>Works in streaming tables and materialized views, in SQL or Python.</td></tr>
+    <tr><td>Python UDF</td><td>Define it in the pipeline source file and call it in a streaming table over the registry.</td></tr>
+    <tr><td>mapInPandas</td><td>A DataFrame operation, so it can be used inside a streaming table definition.</td></tr>
+    <tr><td>Python Data Source</td><td>Register it in the pipeline source; use it for batch reads inside a sink, or implement a stream reader for a streaming table.</td></tr>
+    <tr><td>Python UDTF</td><td>Not tested for this guide. Try it on your pipeline channel before relying on it; a UDF that returns an array, then <code>explode</code>, gives the same result.</td></tr>
+  </table>
+  <p class="sub mt">Parser libraries must be installed in the pipeline environment. Keep the parser in a shared module so the job and pipeline versions call the same code.</p>
+</section>
+
+<section class="sec" id="scale">
+  <div class="eyebrow">Information extraction</div>
+  <h2>Running parsers at scale</h2>
+  <p class="lede">A parser that works on five files in a notebook needs a few more decisions before it runs every hour on thousands of them.</p>
+
+  <div class="g3">
+    <div class="card z rv" data-toc="Libraries on executors"><h3>Libraries on executors</h3><p>UDFs, UDTFs, mapInPandas and data sources run on executors, so the parser library must be installed there: a notebook <code>%pip install</code>, a serverless environment, job task libraries, or the pipeline environment. Pin versions, since output can change between releases.</p></div>
+    <div class="card z rv" data-toc="Parallelism"><h3>Parallelism</h3><p>One file is one row, so a batch of 40 small files may land in very few partitions, and adaptive query execution can merge them further. Use <code>df.repartition(n)</code> before a UDF to spread files across tasks, or plan tasks explicitly in a data source.</p></div>
+    <div class="card z rv" data-toc="Memory and large files"><h3>Memory and large files</h3><p>What matters is the decoded size: a 50 MB compressed NetCDF or GeoTIFF can expand to several GB in memory. Stream with <code>file.open()</code> where the library allows it, and split large files into slices (page ranges, time steps, raster windows) in a data source.</p></div>
+    <div class="card z rv" data-toc="Parse errors"><h3>Parse errors</h3><p>Catch errors per file and return a <code>parse_status</code> and <code>parse_error</code> instead of failing the batch, so one bad file does not block the rest. Failed rows are then easy to find, retry, or send to <code>ai_parse_document</code> as a fallback. Raise instead only when a failure should stop the pipeline.</p></div>
+    <div class="card z rv" data-toc="Reprocessing"><h3>Reprocessing</h3><p>Record a <code>parser_version</code> on every parsed row. When the parser improves, reset only the parse step's checkpoint (or full refresh that one table in a pipeline) and it re-reads the registry. The files are still in the FileSpace, so no producer has to resend anything.</p></div>
+    <div class="card z rv" data-toc="Cost of AI functions"><h3>Cost and limits of AI functions</h3><p>Output comes from a model and can contain errors; dense or low-resolution pages may lose content. Budget per document, use <code>pageRange</code> when only some pages matter, and keep the raw VARIANT so fields can be re-extracted without parsing again.</p></div>
+  </div>
+  <p class="sub mt"><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document" target="_blank" rel="noopener">ai_parse_document reference</a> &middot; <a href="https://docs.databricks.com/aws/en/unstructured/file-udfs/" target="_blank" rel="noopener">Process files with UDFs</a></p>
+
+  <div class="pager">
+    <a href="files-into-tables.html"><span>Previous</span><b>&larr; Files into tables</b></a>
+    <a class="next-p" href="architecture.html"><span>Next</span><b>Reference architecture &rarr;</b></a>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:.35rem">Unstructured and Specialized Files on Databricks &middot; Disclaimer</p>
+  <p>Platform interfaces, APIs, limits, and feature statuses evolve rapidly. Verify the linked official documentation before building for production. The architectural principles—governed storage, incremental discovery, a file registry, and traceable Delta tables—remain durable.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/js/bytes-to-insight.js"></script>
+</body>
+</html>

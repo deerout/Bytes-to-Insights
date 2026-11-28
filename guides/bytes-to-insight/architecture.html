@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference Architecture — From Bytes to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t"><a href="index.html">Unstructured and Specialized Files on Databricks</a><span>Reference architecture</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button><button id="navOutline" type="button" title="Show the subsections under each section">Detailed outline</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">File storage and related concepts<span class="gs">Volumes, credentials</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="storage.html#volumes" data-sec>Volumes and file paths</a>
+      <a href="storage.html#managed-external" data-sec>Managed and external volumes</a>
+      <a href="storage.html#credentials" data-sec>The credential chain</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Files into tables<span class="gs">Arrival, FILE type, Auto Loader, lifecycle</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="files-into-tables.html#arrival" data-sec>How files arrive</a>
+      <a href="files-into-tables.html#file-type" data-sec>Files as rows: the FILE type</a>
+      <a href="files-into-tables.html#auto-loader" data-sec>Incremental discovery with Auto Loader</a>
+      <a href="files-into-tables.html#lifecycle" data-sec>File lifecycle and retention</a>
+      <a href="files-into-tables.html#file-registry" data-sec>The file registry</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Information extraction<span class="gs">Five approaches, scale</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="extraction.html#choosing" data-sec>Choosing an extraction approach</a>
+      <a href="extraction.html#practice" data-sec>The approaches in practice</a>
+      <a href="extraction.html#scale" data-sec>Running parsers at scale</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Reference architecture<span class="gs">Supplier invoices end to end</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="architecture.html#scenario" data-sec>Scenario and design</a>
+      <a href="architecture.html#workflow" data-sec>Registry and parse workflow</a>
+      <a href="architecture.html#access" data-sec>Access and operations</a>
+      <a href="architecture.html#refs" data-sec>Documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section class="part" style="border-top:0;padding-top:16px">
+  <div class="eyebrow">Blueprint</div>
+  <h1>Reference architecture</h1>
+  <p class="lede">This blueprint applies everything in the guide to one scenario. Your setup will differ: another cloud, files pulled from SharePoint through Lakeflow Connect, a different parser, different catalog names. Keep the structure and replace the components that do not match.</p>
+</section>
+
+<section class="sec" id="scenario">
+  <div class="eyebrow">Reference architecture</div>
+  <h2>Scenario and design</h2>
+
+  <div class="g2">
+    <div class="card info z rv" data-toc="Scenario"><h3>Scenario</h3><p>A company receives invoices from about forty suppliers as PDF files. Each supplier's producer system exports invoices several times a day and pushes them to an S3 bucket the company owns. Most suppliers use one fixed template; a few send scans or change layout without notice. A supplier sometimes sends a corrected invoice with the same invoice number.</p></div>
+    <div class="card ok z rv" data-toc="Goals"><h3>Goals</h3><ul>
+      <li>Accounts payable analysts query invoice headers and line items in a gold fact table within an hour of arrival.</li>
+      <li>Every row traces back to the exact file it came from, and that file is kept for audit after the drop zone expires it.</li>
+      <li>Supplier tax ID and bank account number are masked for everyone outside accounts payable.</li>
+      <li>When the parser improves, past invoices can be re-parsed without asking suppliers to resend.</li></ul></div>
+  </div>
+
+  <div class="label mt2">Architecture &middot; click a component for details</div>
+  <div class="map rv" data-focus="all"></div>
+
+  <div class="label mt2">One invoice, step by step</div>
+  <div class="journey rv" id="journey">
+    <div class="jtrack"><div class="ln"></div><div class="tok" id="tok"></div></div>
+    <div class="jstops" id="jstops">
+      <div><b>1</b>Producer system writes the PDF to the drop zone</div>
+      <div><b>2</b>File event recorded on the external location</div>
+      <div><b>3</b>Auto Loader discovers it once</div>
+      <div><b>4</b>Registered, with a copy in the FileSpace</div>
+      <div><b>5</b>Delta stream hands the new row to the parser</div>
+      <div><b>6</b>Raw fields written in a fixed schema</div>
+      <div><b>7</b>Cleaned and upserted in silver</div>
+      <div><b>8</b>Joined to suppliers in gold</div>
+    </div>
+  </div>
+
+  <div class="subh" data-toc="Objects">Objects</div>
+  <p class="sub">Catalogs follow the medallion layers. Bronze and silver schemas are named after the source (<code>file_vendor</code>); the gold schema is named after the use case (<code>accounts_payable</code>).</p>
+  <table class="t rv">
+    <tr><th>Layer</th><th>Object</th><th>Type</th><th>Holds</th></tr>
+    <tr><td>Storage</td><td class="mono">bronze.file_vendor.invoice_file_drop</td><td>external volume</td><td>Drop zone: PDFs as written by producers; an S3 lifecycle rule expires them after 30 days</td></tr>
+    <tr><td>Storage</td><td class="mono">bronze.file_vendor.invoice_filespace</td><td>managed volume</td><td>FileSpace: managed copies behind the registry's FILE column</td></tr>
+    <tr><td>Storage</td><td class="mono">bronze.file_vendor.pipeline_checkpoint</td><td>managed volume</td><td>One checkpoint folder per stream (job form only; a pipeline manages its own)</td></tr>
+    <tr><td>Bronze</td><td class="mono">bronze.file_vendor.invoice_file_registry</td><td>streaming table, append-only</td><td>File registry: path, size, arrival time, FILE MANAGED reference</td></tr>
+    <tr><td>Bronze</td><td class="mono">bronze.file_vendor.invoice_document_raw</td><td>streaming table, append-only</td><td>Parsed fields in a fixed schema with values as printed, line items array, parse status, parser version, file URI. Still raw, so it stays in bronze</td></tr>
+    <tr><td>Silver</td><td class="mono">silver.file_vendor.invoice</td><td>table (MERGE)</td><td>Typed and cleaned header: dates, amounts, currency codes; latest version per supplier and invoice number</td></tr>
+    <tr><td>Silver</td><td class="mono">silver.file_vendor.invoice_line_item</td><td>table (MERGE)</td><td>One row per line item</td></tr>
+    <tr><td>Gold</td><td class="mono">gold.accounts_payable.fact_supplier_invoice</td><td>fact table</td><td>Invoice facts joined to suppliers, purchase orders and cost centers</td></tr>
+    <tr><td>Gold</td><td class="mono">gold.accounts_payable.dim_supplier</td><td>dimension table</td><td>Supplier attributes; SCD Type 2 only if analysts need supplier history</td></tr>
+  </table>
+  <div class="card note mt z rv"><p style="margin:0"><b>Facts do not need SCD.</b> An invoice is a business event. A corrected invoice replaces the earlier version through a MERGE (upsert) keyed on supplier and invoice number, and the registry still holds every file received. Use SCD Type 2 only on dimensions where attribute history is genuinely required, never by default.</p></div>
+</section>
+
+<section class="sec" id="workflow">
+  <div class="eyebrow">Reference architecture</div>
+  <h2>Registry and parse workflow</h2>
+  <p class="lede">Bronze holds two tables: the file registry and the raw parsed document. A second stream connects them, so each file is registered once and parsed once, and each step keeps its own progress. The drop zone here is the S3 prefix where producer systems deliver files; your organization may call it a landing folder, inbound folder or inbox.</p>
+
+  <div class="wf rv">
+    <div class="t vol z"><div class="k">volume &middot; drop zone</div><b>invoice_file_drop</b>New PDFs arrive here.</div>
+    <div class="cn"><div class="lb">Stream 1<span>Auto Loader, checkpoint A</span></div><div class="arr" style="--dl:0s"><i></i></div></div>
+    <div class="t brz z"><div class="k">bronze &middot; registry</div><b>invoice_file_registry</b>One appended row per file. Copy kept in the FileSpace.</div>
+    <div class="cn"><div class="lb">Stream 2<span>Delta stream, checkpoint B</span></div><div class="arr" style="--dl:.7s"><i></i></div></div>
+    <div class="t brz z"><div class="k">bronze &middot; raw parsed</div><b>invoice_document_raw</b>One appended row per parsed file, fixed schema, values as printed.</div>
+    <div class="cn"><div class="lb">Stream 3<span>foreachBatch MERGE, checkpoint C</span></div><div class="arr" style="--dl:1.4s"><i></i></div></div>
+    <div class="t slv z"><div class="k">silver</div><b>invoice, invoice_line_item</b>Typed, cleaned, latest version per invoice.</div>
+  </div>
+
+  <div class="g3 mt">
+    <div class="card z rv" data-toc="Stream 1: register"><h3>Stream 1: register</h3><p>Auto Loader reads the drop zone in FILE format and appends to <code>invoice_file_registry</code> (code in <a href="files-into-tables.html#file-registry">The file registry</a>). Checkpoint A records which files were registered.</p></div>
+    <div class="card z rv" data-toc="Stream 2: parse"><h3>Stream 2: parse</h3><p><code>spark.readStream.table(...)</code> on the registry is a Delta streaming source. Each run receives only rows committed since the last run, parses them and appends to <code>invoice_document_raw</code>. Checkpoint B records which registry versions were processed.</p></div>
+    <div class="card z rv" data-toc="Stream 3: clean"><h3>Stream 3: clean</h3><p>Reads <code>invoice_document_raw</code> the same way and MERGEs into silver on supplier and invoice number, so a corrected invoice replaces the earlier one. Checkpoint C records progress.</p></div>
+  </div>
+
+<pre class="code z rv"><span class="c"># Stream 2: parse rows newly added to the registry</span>
+(
+    spark.readStream.table(<span class="s">"bronze.file_vendor.invoice_file_registry"</span>)
+    .repartition(16)  <span class="c"># spread files across tasks</span>
+    .select(
+        F.col(<span class="s">"file.uri"</span>).alias(<span class="s">"file_uri"</span>),
+        <span class="s">"path"</span>,
+        <span class="s">"ingested_ts"</span>,
+        parse_invoice(<span class="s">"file"</span>).alias(<span class="s">"doc"</span>),
+        F.lit(<span class="s">"pdf-parser 1.4"</span>).alias(<span class="s">"parser_version"</span>),
+    )
+    .select(<span class="s">"file_uri"</span>, <span class="s">"path"</span>, <span class="s">"ingested_ts"</span>, <span class="s">"doc.*"</span>, <span class="s">"parser_version"</span>)
+    .writeStream.option(
+        <span class="s">"checkpointLocation"</span>,
+        <span class="s">"/Volumes/bronze/file_vendor/pipeline_checkpoint/invoice_document_raw"</span>,
+    )
+    .trigger(availableNow=<span class="k">True</span>)
+    .toTable(<span class="s">"bronze.file_vendor.invoice_document_raw"</span>)
+)
+
+
+<span class="c"># The same step in a Lakeflow pipeline</span>
+<span class="k">@dp.table</span>(name=<span class="s">"bronze.file_vendor.invoice_document_raw"</span>)
+<span class="k">def</span> invoice_document_raw():
+    <span class="k">return</span> (
+        spark.readStream.table(<span class="s">"bronze.file_vendor.invoice_file_registry"</span>)
+        .select(
+            F.col(<span class="s">"file.uri"</span>).alias(<span class="s">"file_uri"</span>),
+            <span class="s">"path"</span>,
+            parse_invoice(<span class="s">"file"</span>).alias(<span class="s">"doc"</span>),
+        )
+        .select(<span class="s">"file_uri"</span>, <span class="s">"path"</span>, <span class="s">"doc.*"</span>)
+    )</pre>
+
+  <div class="g2 mt">
+    <div class="card key z rv" data-toc="Change Data Feed"><h3>Is Change Data Feed needed between the two bronze tables?</h3><p>No, as long as the registry is append-only. A Delta streaming source already delivers each newly appended row exactly once. Change Data Feed matters only when rows in the source are updated or deleted.</p><p>If you run UPDATE, DELETE or MERGE on the registry, for example for a purge (see <a href="files-into-tables.html#lifecycle">File lifecycle and retention</a>), a plain Delta stream fails on that commit. Then either set <code>skipChangeCommits</code> to process appends only, or enable Change Data Feed on the registry and read it with <code>readChangeFeed</code> to handle each change type. Keeping the registry append-only and resolving corrections in silver avoids both.</p></div>
+    <div class="card z rv" data-toc="Why a separate registry"><h3>Why a separate registry table</h3><ul>
+      <li><b>Parsing can fail without losing files.</b> A parser error or a slow model call does not stop new files from being registered.</li>
+      <li><b>Re-parse from the registry.</b> Reset checkpoint B and the parse step re-reads every registered file from the FileSpace, even after the drop zone expired the originals.</li>
+      <li><b>An inventory you can query.</b> What arrived, when, how large, and whether the same checksum arrived twice.</li>
+      <li><b>Several consumers.</b> A text parser, an image classifier and an archive job can each stream from the same registry with their own checkpoint.</li>
+      <li><b>Lineage.</b> Every parsed row carries <code>file_uri</code>, so silver and gold rows lead back to one file.</li></ul></div>
+  </div>
+
+  <div class="g2 mt">
+    <div class="card note z rv" data-toc="Why not read the drop zone each run"><h3>Why not read the drop zone directly each run?</h3><p><code>spark.read.format("binaryFile")</code> or <code>list_files</code> on the drop zone has no memory of what it read before. Every run sees every file, so you either re-parse everything or build and maintain your own control table of processed files. <code>binaryFile</code> also loads full bytes into each row. Auto Loader in FILE format gives discovery state in the checkpoint, exactly-once commits, and a lightweight reference in place of the bytes.</p></div>
+    <div class="card z rv" data-toc="Alternative: one stream"><h3>Alternative: one stream with foreachBatch</h3><p>Auto Loader can feed a single <code>foreachBatch</code> function that appends the registry rows and parses the same batch into <code>invoice_document_raw</code>. There is one checkpoint and one moving part, but discovery and parsing now succeed or fail together, and re-parsing needs a separate batch job over the registry. Make both writes idempotent with <code>txnAppId</code> and <code>txnVersion</code>. The two-stream layout is easier to operate as volumes grow.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="access">
+  <div class="eyebrow">Reference architecture</div>
+  <h2>Access and operations</h2>
+  <p class="lede">Access stays simple if you split it in two: read permission on volumes for the identities that handle files, and attribute-based policies on the parsed columns for everyone else.</p>
+
+  <div class="g2">
+    <div class="card z rv" data-toc="Files: READ VOLUME"><h3>Files: READ VOLUME, granted narrowly</h3>
+<pre class="code">runner = <span class="s">"`invoice-pipeline-sp`"</span>  <span class="c"># job or pipeline run-as identity</span>
+<span class="k">for</span> vol <span class="k">in</span> [<span class="s">"invoice_file_drop"</span>, <span class="s">"invoice_filespace"</span>]:
+    spark.sql(<span class="s">f"GRANT READ VOLUME ON VOLUME bronze.file_vendor.{vol} TO {runner}"</span>)</pre>
+      <p class="mt">Grant READ VOLUME to the identity the job or pipeline runs as, and to the people authorized to see original files, such as auditors. Reading bytes of a FILE MANAGED value needs access to the table and to its FileSpace volume. Analysts query parsed tables and need neither volume. Restricting the table does not restrict the volume: anyone with READ VOLUME can list and read every file by path, so check inherited grants on the catalog and schema too.</p></div>
+    <div class="card z rv" data-toc="Fields: ABAC"><h3>Fields: ABAC on the parsed columns</h3>
+<pre class="code">spark.sql(
+    <span class="s">"""
+    CREATE POLICY mask_supplier_pii ON SCHEMA silver.file_vendor
+    COLUMN MASK silver.file_vendor.mask_string
+    TO `account users` EXCEPT `accounts_payable`, `invoice-pipeline-sp`
+    FOR TABLES MATCH COLUMNS has_tag('pii') AS c ON COLUMN c
+    """</span>
+)</pre>
+      <p class="mt">Tag <code>supplier_tax_id</code> and <code>bank_account_number</code> with a governed tag in bronze, silver and gold, and one policy per schema (or one on the catalog) masks them in every table that carries the tag. Add the pipeline identity to <code>EXCEPT</code>: streaming tables evaluate policies as the pipeline owner, and would otherwise store masked values.</p></div>
+  </div>
+
+  <div class="label mt2">Design notes</div>
+  <div class="g2">
+    <div class="card note z rv" data-toc="Drop zone lifecycle"><h3>Drop zone lifecycle</h3><p>FILE MANAGED copied each PDF into the FileSpace, so an S3 lifecycle rule can expire originals in the drop zone after 30 days without breaking any row. Purge requests follow the steps in <a href="files-into-tables.html#lifecycle">File lifecycle and retention</a>.</p></div>
+    <div class="card z rv" data-toc="Parser choice"><h3>Parser choice</h3><p>Known supplier templates use a deterministic PDF parser UDF. Rows with <code>parse_status = 'failed'</code> go through <code>ai_parse_document</code> + <code>ai_extract</code> in a follow-up step, with a review flag for low-confidence fields.</p></div>
+    <div class="card z rv" data-toc="Orchestration choice"><h3>Orchestration</h3><p>One Lakeflow Job with three tasks (register, parse, clean), each <code>availableNow</code>. Here producers push, so a file arrival trigger on the drop zone keeps latency low; a cron schedule every 15 minutes is a valid alternative when cost matters more. For a pull source, the job starts on a cron schedule with a fetch task first. As a Lakeflow pipeline, the three tables become one pipeline in triggered mode started by the same trigger.</p></div>
+    <div class="card z rv" data-toc="Corrections and duplicates"><h3>Corrections and duplicates</h3><p>A corrected invoice arrives as a new file and a new registry row. Silver keeps the latest version per supplier and invoice number through MERGE, and a repeated checksum in the registry flags an exact resend.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="refs">
+  <div class="eyebrow">References</div>
+  <h2>Documentation</h2>
+  <ul class="refs">
+    <li><a href="https://docs.databricks.com/aws/en/volumes/" target="_blank" rel="noopener">What are Unity Catalog volumes?</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/volumes/volume-files" target="_blank" rel="noopener">Work with files in Unity Catalog volumes</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/volumes/files-api/" target="_blank" rel="noopener">Use the Files API with volumes</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/external-access/" target="_blank" rel="noopener">Access Databricks data using external systems</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices" target="_blank" rel="noopener">Unity Catalog best practices</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/" target="_blank" rel="noopener">Connect to cloud object storage</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/external-access/credential-vending" target="_blank" rel="noopener">Unity Catalog credential vending</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/unstructured/file" target="_blank" rel="noopener">FILE type and unstructured data</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-file-functions-quickstart" target="_blank" rel="noopener">FILE functions quickstart</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/ingestion/file/" target="_blank" rel="noopener">Ingest files as the FILE type</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/unstructured/file-udfs/" target="_blank" rel="noopener">Process files with UDFs</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options" target="_blank" rel="noopener">Auto Loader options</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/structured-streaming/delta-lake/" target="_blank" rel="noopener">Delta table streaming reads and writes</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/udf/udtf-unity-catalog" target="_blank" rel="noopener">Python UDTFs in Unity Catalog</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document" target="_blank" rel="noopener">ai_parse_document</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_transcribe/" target="_blank" rel="noopener">ai_transcribe</a></li>
+    <li><a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements/" target="_blank" rel="noopener">ABAC requirements and limitations</a></li>
+    <li><a href="https://github.com/docling-project/docling" target="_blank" rel="noopener">Docling (GitHub)</a></li>
+  </ul>
+
+  <div class="pager">
+    <a href="extraction.html"><span>Previous</span><b>&larr; Information extraction</b></a>
+    <a class="next-p" href="index.html"><span>Overview</span><b>Scope and roadmap &rarr;</b></a>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:.35rem">Unstructured and Specialized Files on Databricks &middot; Disclaimer</p>
+  <p>Platform interfaces, APIs, limits, and feature statuses evolve rapidly. Verify the linked official documentation before building for production. The architectural principles—governed storage, incremental discovery, a file registry, and traceable Delta tables—remain durable.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/js/bytes-to-insight.js"></script>
+</body>
+</html>

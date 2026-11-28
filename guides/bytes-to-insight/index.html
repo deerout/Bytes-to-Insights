@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Bytes to Insight — Unstructured and Specialized Files on Databricks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t"><a href="index.html">Unstructured and Specialized Files on Databricks</a><span>An engineering guide</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button><button id="navOutline" type="button" title="Show the subsections under each section">Detailed outline</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">File storage and related concepts<span class="gs">Volumes, credentials</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="storage.html#volumes" data-sec>Volumes and file paths</a>
+      <a href="storage.html#managed-external" data-sec>Managed and external volumes</a>
+      <a href="storage.html#credentials" data-sec>The credential chain</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Files into tables<span class="gs">Arrival, FILE type, Auto Loader, lifecycle</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="files-into-tables.html#arrival" data-sec>How files arrive</a>
+      <a href="files-into-tables.html#file-type" data-sec>Files as rows: the FILE type</a>
+      <a href="files-into-tables.html#auto-loader" data-sec>Incremental discovery with Auto Loader</a>
+      <a href="files-into-tables.html#lifecycle" data-sec>File lifecycle and retention</a>
+      <a href="files-into-tables.html#file-registry" data-sec>The file registry</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Information extraction<span class="gs">Five approaches, scale</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="extraction.html#choosing" data-sec>Choosing an extraction approach</a>
+      <a href="extraction.html#practice" data-sec>The approaches in practice</a>
+      <a href="extraction.html#scale" data-sec>Running parsers at scale</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Reference architecture<span class="gs">Supplier invoices end to end</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="architecture.html#scenario" data-sec>Scenario and design</a>
+      <a href="architecture.html#workflow" data-sec>Registry and parse workflow</a>
+      <a href="architecture.html#access" data-sec>Access and operations</a>
+      <a href="architecture.html#refs" data-sec>Documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section class="hero sec" id="overview" style="border-top:0;padding-top:16px">
+  <div class="eyebrow">Engineering guide</div>
+  <h1>Unstructured and specialized files on Databricks</h1>
+  <p class="lede">Some file formats are easy and very common. CSV, JSON, XML, Parquet, ORC, Avro and Excel carry rows and columns, and Spark has a built-in reader for each. The rest are harder to open: PDFs and scans, images and audio, and formats that belong to a single industry: DICOM in medical imaging, NetCDF in climate science, GeoTIFF in mapping, EBCDIC extracts from mainframes, COMTRADE records from protective relays, a meter vendor's binary log. From the outside, these are just bytes. The information inside appears only when you open them with the right library, parse them, and extract the fields you need. This guide is about that second group.</p>
+
+  <!-- Editorial 3-panel comic strip -->
+  <figure class="comic rv" aria-label="Comic: From Bytes to Insight">
+    <div class="comic-head">
+      <span class="title">From Bytes to Insight &middot; Why we need an architecture</span>
+      <span class="sub">Turning opaque files into governed warehouse tables</span>
+    </div>
+    <img src="comic-intro.jpg" alt="3-panel editorial comic: An operations lead points to piling PDFs, scans, and binary logs asking for warehouse insights; a data engineer notes Spark reads CSV and Parquet out of the box but lacks tooling for opaque bytes at scale; a platform architect proposes a scalable architecture using Volumes, a File Registry, AI/Parsers, and Bronze/Silver/Gold tables." style="display:block;width:100%;height:auto;border-radius:8px;">
+  </figure>
+
+  <div class="split2">
+    <div class="card ok z rv"><div class="label">Structured and semi-structured: Spark reads them directly</div>
+      <span class="fmt nat">csv</span><span class="fmt nat">json</span><span class="fmt nat">xml</span><span class="fmt nat">parquet</span><span class="fmt nat">orc</span><span class="fmt nat">avro</span><span class="fmt nat">excel</span>
+      <p class="mt">Spark has a built-in reader for each format. Whether you call it through <code>spark.read</code>, <code>read_files</code> or Auto Loader, the format option alone is enough, and every record becomes a row with typed columns. Out of scope here.</p></div>
+    <div class="card key z rv"><div class="label">Unstructured or specialized: need a parser</div>
+      <span class="fmt bin">PDF</span><span class="fmt bin">DOCX</span><span class="fmt bin">TIFF scans</span><span class="fmt bin">JPG/PNG</span><span class="fmt bin">audio</span><span class="fmt bin">DICOM</span><span class="fmt bin">NetCDF</span><span class="fmt bin">HDF5</span><span class="fmt bin">GeoTIFF</span><span class="fmt bin">HL7</span><span class="fmt bin">EBCDIC</span>
+      <div class="label mt" style="margin-bottom:4px">Common in utilities</div>
+      <span class="fmt utl">COMTRADE relay records</span><span class="fmt utl">PQDIF power quality</span><span class="fmt utl">meter vendor binary</span><span class="fmt utl">LiDAR LAS/LAZ</span><span class="fmt utl">drone inspection imagery</span><span class="fmt utl">GIS exports</span>
+      <p class="mt">Spark sees one opaque value per file. A specialized library, or a model, has to read it.</p></div>
+  </div>
+
+  <div class="g2 mt">
+    <div class="card info z rv"><h3>Readable by a person, hard for code</h3><p>Many documents are easy for a person to read and hard for code to process: a scanned invoice, a form with handwritten entries, a report whose layout changes from one sender to the next. Rule-based parsers break on these. Generative AI models with structured extraction read the page much as a person does and return named fields in a schema you define. <a href="extraction.html">Information extraction</a> covers when that is the right tool, and when a deterministic parser is cheaper and more predictable.</p></div>
+    <div class="card info z rv"><h3>Reading a file is one part of the job</h3><p>Opening one file in a notebook is the easy part. Production automation also has to store files in a governed location, record which files arrived and which were processed, pick up new files incrementally, keep every parsed row traceable to its file, and expire or purge files on a retention rule. This guide covers those areas along with the parsing.</p></div>
+  </div>
+
+  <div class="label mt2">What this guide covers</div>
+  <div class="parts">
+    <a href="storage.html" class="rv z"><span class="n">Storage</span><b>File storage and related concepts</b><span>Unity Catalog volumes, managed and external volumes, the credential chain and credential vending.</span></a>
+    <a href="files-into-tables.html" class="rv z"><span class="n">Ingestion</span><b>Files into tables</b><span>How files arrive, files as rows with the FILE type, incremental discovery, lifecycle and retention, the file registry.</span></a>
+    <a href="extraction.html" class="rv z"><span class="n">Extraction</span><b>Information extraction</b><span>Five approaches from AI functions to a custom data source, and running parsers on thousands of files.</span></a>
+    <a href="architecture.html" class="rv z"><span class="n">Blueprint</span><b>Reference architecture</b><span>Supplier invoice PDFs from a producer system to a gold fact table.</span></a>
+  </div>
+
+  <div class="label mt2">The architecture this guide builds up to &middot; click a component for details</div>
+  <div class="map rv" data-focus="none"></div>
+
+  <div class="term"><div class="label" style="margin-bottom:4px">Terminology</div>
+    <ul class="terms">
+      <li><b>Lakeflow pipelines</b>The declarative way to build pipelines on Databricks: you declare the tables to build and how each one is derived, and the platform manages state, checkpoints and retries. It was previously called Spark Declarative Pipelines (SDP), and before that Delta Live Tables (DLT). Both names still appear in older code and documentation.</li>
+      <li><b>Procedural</b>Structured Streaming code you write and run yourself, usually as a task in a Lakeflow Job. You own the checkpoint, trigger and target.</li>
+      <li><b>Producer system</b>Any system that creates the files: a supplier's export job, a scanner, a field device, an application, a head-end system.</li>
+      <li><b>Drop zone</b>The storage location where producers deliver files. Other teams call it a landing folder, inbound folder, inbox or drop bucket.</li>
+      <li><b>File registry</b>A Delta table with one row per received file and a reference to it. Nothing is parsed yet. Covered in <a href="files-into-tables.html#file-registry">The file registry</a>.</li>
+    </ul>
+  </div>
+
+  <div class="pager">
+    <span></span>
+    <a class="next-p" href="storage.html"><span>Next</span><b>File storage and related concepts &rarr;</b></a>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:.35rem">Unstructured and Specialized Files on Databricks &middot; Disclaimer</p>
+  <p>Platform interfaces, APIs, limits, and feature statuses evolve rapidly. Verify the linked official documentation before building for production. The architectural principles—governed storage, incremental discovery, a file registry, and traceable Delta tables—remain durable.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/js/bytes-to-insight.js"></script>
+</body>
+</html>

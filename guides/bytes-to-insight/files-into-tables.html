@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Files into Tables — From Bytes to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t"><a href="index.html">Unstructured and Specialized Files on Databricks</a><span>Files into tables</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button><button id="navOutline" type="button" title="Show the subsections under each section">Detailed outline</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">File storage and related concepts<span class="gs">Volumes, credentials</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="storage.html#volumes" data-sec>Volumes and file paths</a>
+      <a href="storage.html#managed-external" data-sec>Managed and external volumes</a>
+      <a href="storage.html#credentials" data-sec>The credential chain</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Files into tables<span class="gs">Arrival, FILE type, Auto Loader, lifecycle</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="files-into-tables.html#arrival" data-sec>How files arrive</a>
+      <a href="files-into-tables.html#file-type" data-sec>Files as rows: the FILE type</a>
+      <a href="files-into-tables.html#auto-loader" data-sec>Incremental discovery with Auto Loader</a>
+      <a href="files-into-tables.html#lifecycle" data-sec>File lifecycle and retention</a>
+      <a href="files-into-tables.html#file-registry" data-sec>The file registry</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Information extraction<span class="gs">Five approaches, scale</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="extraction.html#choosing" data-sec>Choosing an extraction approach</a>
+      <a href="extraction.html#practice" data-sec>The approaches in practice</a>
+      <a href="extraction.html#scale" data-sec>Running parsers at scale</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Reference architecture<span class="gs">Supplier invoices end to end</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="architecture.html#scenario" data-sec>Scenario and design</a>
+      <a href="architecture.html#workflow" data-sec>Registry and parse workflow</a>
+      <a href="architecture.html#access" data-sec>Access and operations</a>
+      <a href="architecture.html#refs" data-sec>Documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section class="part" style="border-top:0;padding-top:16px">
+  <div class="eyebrow">Ingestion</div>
+  <h1>Files into tables</h1>
+  <p class="lede">With storage in place, the next questions are practical ones. How do files get to the platform? Files are only bytes, so how does a table keep a reference to each one? How is each new file processed exactly once? And how long is each copy kept, and who deletes it? The file registry at the end combines all four answers.</p>
+  <div class="map rv" data-focus="p2"></div>
+  <div class="maplegend"><span><i class="hl"></i>Covered here</span><span><i class="done"></i>Covered earlier</span><span><i></i>Covered later</span></div>
+</section>
+
+<section class="sec" id="arrival">
+  <div class="eyebrow">Files into tables</div>
+  <h2>How files arrive</h2>
+  <p class="lede">Files reach the platform in one of two ways. Either the producer system sends them when it has them (push), or Databricks goes and fetches them from a system that waits to be asked (pull). The choice decides who controls timing, who holds the credential, and where failures show up.</p>
+
+  <table class="t rv">
+    <tr><th style="width:170px"></th><th>Push</th><th>Pull</th></tr>
+    <tr><td>Who starts the transfer</td><td>The producer, on its own schedule or on an event</td><td>A Databricks job, pipeline or connector, on your schedule</td></tr>
+    <tr><td>Where files land</td><td>Always an external volume: the producer writes to an S3 prefix you own</td><td>A managed volume written by the job, or straight into a table with Lakeflow Connect</td></tr>
+    <tr><td>Credential held by</td><td>The producer: an IAM role limited to its prefix</td><td>Databricks: a Unity Catalog connection or a secret</td></tr>
+    <tr><td>Retries and monitoring</td><td>On the producer side; you see the result when files appear</td><td>In the job or connector; failures show up in Databricks</td></tr>
+    <tr><td>How processing starts</td><td>A file arrival trigger or a cron schedule; both work</td><td>A cron schedule, or the next task after the fetch in the same job</td></tr>
+    <tr><td>Typical sources</td><td>Supplier exports, scanners and capture tools, field devices, meter head-end exports</td><td>SharePoint, Google Drive or OneDrive folders, SFTP servers, REST APIs, email attachments</td></tr>
+  </table>
+
+  <div class="subh" data-toc="Push">Push: the producer sends files to you</div>
+  <div class="flowrow rv">
+    <div class="card endp z"><b>Producer system</b><span>Decides when files are sent.</span></div>
+    <div class="wire push"><div class="lb">writes file objects</div><div class="ln"></div><i></i><i style="animation-delay:.8s"></i><i style="animation-delay:1.6s"></i><div class="lb2">arrival can start processing</div></div>
+    <div class="card endp z"><b>Drop zone</b><span>An S3 prefix registered as an external volume.</span></div>
+  </div>
+  <div class="g2">
+    <div class="card ok z rv"><span class="badge rec">Recommended</span><h3>Producer writes to S3</h3><p>The producer uses the AWS SDK, the AWS CLI or an SFTP-to-S3 service with its own IAM role. No Databricks endpoint or identity is involved in the write, and the prefix is registered as an external volume for Databricks to read.</p><div class="cred">IAM role with s3:PutObject on that prefix only</div></div>
+    <div class="card note z rv"><span class="badge avoid">Possible, not recommended</span><h3>Producer writes through Databricks APIs</h3><p>Files API, CLI, SDK (<code>WorkspaceClient().files.upload()</code>) or SQL <code>PUT</code> can write into any volume, including a managed one. It works, but it means giving an outside system a Databricks service principal with WRITE VOLUME and letting it write into storage Databricks manages. Databricks recommends <a href="https://docs.databricks.com/aws/en/external-access/" target="_blank" rel="noopener">external volumes for files written by external systems</a>.</p><div class="cred">service principal OAuth + WRITE VOLUME</div></div>
+  </div>
+
+  <div class="subh" data-toc="Pull">Pull: Databricks fetches files from the source</div>
+  <div class="flowrow rv">
+    <div class="card endp z"><b>SharePoint, Drive, SFTP, REST API</b><span>Waits to be asked.</span></div>
+    <div class="wire pull"><div class="lb">request &rarr; &nbsp; &larr; file</div><div class="ln"></div><i class="q"></i><i class="d"></i><div class="lb2">the job schedule decides when to fetch</div></div>
+    <div class="card endp z"><b>Lakeflow Job or connector</b><span>Writes to a managed volume or into a table.</span></div>
+  </div>
+  <div class="g3">
+    <div class="card z rv"><h3>Lakeflow Connect</h3><p>Managed connectors for SharePoint, Google Drive, SFTP and more. Some can land files directly as the FILE type through a Unity Catalog connection, with no volume in between.</p><div class="cred">Unity Catalog connection</div></div>
+    <div class="card z rv"><h3>Custom code in a job</h3><p><code>requests</code>, <code>paramiko</code> or a vendor SDK in a Python task, writing each file to a managed volume path.</p><div class="cred">secret scope or Unity Catalog connection</div></div>
+    <div class="card ok z rv"><h3>Choosing</h3><p>Use push when the producer owns the timing and can write to your bucket. Use pull when you want the credential, retries and monitoring in one place. Prefer a managed connector over custom code when one exists. Either way, land the original files before parsing.</p></div>
+  </div>
+
+  <div class="subh" data-toc="After a file lands">After a file lands</div>
+  <div class="next">
+    <a href="#file-type" class="z rv"><b>Reference it from a table</b>A file is bytes. A FILE column gives each one a governed row.</a>
+    <a href="#auto-loader" class="z rv"><b>Process each new file once</b>Auto Loader finds new files; the checkpoint remembers them.</a>
+    <a href="#lifecycle" class="z rv"><b>Expire or purge it</b>Decide how long each copy lives and who deletes it.</a>
+    <a href="#file-registry" class="z rv"><b>Register it</b>One row per received file, before any parsing.</a>
+  </div>
+</section>
+
+<section class="sec" id="file-type">
+  <div class="eyebrow">Files into tables</div>
+  <h2>Files as rows: the FILE type</h2>
+  <p class="lede">Spark works on DataFrames, and a DataFrame is tabular: rows with typed columns. Everything Spark does well, such as spreading work across tasks, joining, streaming, Delta transactions, Unity Catalog grants and lineage, applies to rows. So to process files with Spark, each file becomes a row, and one column has to stand for the file itself. There are three ways to fill that column. For each option, two questions matter: where do the bytes live, and what keeps the row and the file in sync?</p>
+
+  <div class="repr z rv">
+    <div class="nm"><b>BINARY column</b><span>binaryFile reader</span></div>
+    <div class="rd"><div class="tb fat">inv_001.pdf<small>bytes inside the table</small></div><div class="lk"></div><div class="fl dim">inv_001.pdf<small>original stays in place</small></div></div>
+    <p>The bytes are copied into the table's data files. The table grows with every file, OPTIMIZE and MERGE rewrite those bytes again, and each read materializes the whole file even when you only need its size.</p>
+  </div>
+  <div class="repr z rv">
+    <div class="nm"><b>STRING path</b><span>plain text</span></div>
+    <div class="rd"><div class="tb">'/Volumes/&hellip;/inv_001.pdf'<small>text in the table</small></div><div class="lk none"></div><div class="fl">inv_001.pdf<small>in the volume</small></div></div>
+    <p>Lightweight, but nothing links the two. If the file is moved or deleted, the row is stale; if the row is deleted, the file stays behind. Size, type and version need extra columns.</p>
+  </div>
+  <div class="repr z rv">
+    <div class="nm"><b>FILE column</b><span>governed reference</span></div>
+    <div class="rd"><div class="tb">{uri, size, content_type, checksum}<small>metadata in the table</small></div><div class="lk ref"><i></i></div><div class="fl">inv_001.pdf<small>in storage</small></div></div>
+    <p>A SQL and Delta column type holding a governed link plus metadata. Metadata queries never read the file; bytes are read only when a function asks for them.</p>
+  </div>
+
+  <div class="subh" data-toc="What a FILE column looks like">What a FILE column looks like</div>
+  <div class="g2">
+    <div class="card z rv"><h3>Listing a folder as FILE values</h3>
+<pre class="code">src = <span class="s">"/Volumes/bronze/file_vendor/invoice_file_drop/"</span>
+files = spark.sql(
+    <span class="s">"SELECT path, size, file FROM list_files(:p)"</span>,
+    args={<span class="s">"p"</span>: src},
+)</pre>
+      <table class="out"><tr><th>path</th><th>size</th><th>file</th></tr>
+        <tr><td>&hellip;/2026/11/inv_001.pdf</td><td>148211</td><td>FILE</td></tr>
+        <tr><td>&hellip;/2026/11/inv_002.pdf</td><td>96540</td><td>FILE</td></tr></table>
+      <p class="sub mt">Values are illustrative. Table functions such as <code>list_files</code> need a constant path, so pass it as a named argument.</p></div>
+    <div class="card z rv"><h3>Reading metadata with dot notation</h3>
+<pre class="code"><span class="c"># Reads the table only, never the PDF</span>
+files.select(
+    <span class="s">"file.uri"</span>,
+    <span class="s">"file.size"</span>,
+    <span class="s">"file.content_type"</span>,
+    <span class="s">"file.checksum"</span>,
+)</pre>
+      <table class="out"><tr><th>uri</th><th>size</th><th>content_type</th><th>checksum</th></tr>
+        <tr><td>dbfs:/Volumes/&hellip;/inv_001.pdf</td><td>148211</td><td>application/pdf</td><td>9f2c&hellip;</td></tr></table>
+      <p class="sub mt">Anyone with SELECT on the table can read metadata. Reading contents also needs access to the file.</p></div>
+  </div>
+  <div class="label mt">Fields in a FILE value</div>
+  <div class="flds rv">
+    <div class="fld z"><b>uri</b>where the file lives</div>
+    <div class="fld z"><b>size</b>bytes</div>
+    <div class="fld z"><b>content_type</b>e.g. application/pdf</div>
+    <div class="fld z"><b>checksum</b>identifies the version</div>
+    <div class="fld z"><b>offset</b>a slice inside a file</div>
+  </div>
+
+  <div class="subh" data-toc="FILE MANAGED and FILE EXTERNAL">FILE MANAGED and FILE EXTERNAL</div>
+  <p class="sub">A table column of type FILE is declared as one of two kinds. The difference is whether the table keeps its own copy of each file.</p>
+  <div class="g2">
+    <div class="card info z rv"><h3>FILE MANAGED: the table keeps a copy</h3><ul>
+      <li>Each file written to the column is copied into the table's FileSpace under a generated name, for example <code>.../invoice_filespace/065ad972-...</code>.</li>
+      <li>The copy outlives the source, so the drop zone can expire originals on a lifecycle rule without breaking any row.</li>
+      <li>Deleting or updating a row makes the old copy eligible for cleanup; for now you run that cleanup yourself.</li>
+      <li>Required for files that come from outside volumes, such as SharePoint, Google Drive or SFTP through a connector.</li></ul>
+      <div class="define"><b>FileSpace.</b> A volume the table uses as its own file storage, named in the <code>databricks.filespace-preview</code> table property. The table owns the files in it the way a managed table owns its data files. Use a managed volume and one FileSpace per table.</div></div>
+    <div class="card note z rv"><h3>FILE EXTERNAL: the table points at the original</h3><ul>
+      <li>The table references a file already in a volume. Nothing is copied.</li>
+      <li>The <code>uri</code> is the original path and file name.</li>
+      <li>Deleting a row never touches the file, so you own its lifecycle. Prefer files that are never overwritten.</li>
+      <li>Good when other tools must keep reading the same path, or when copying large files is not worth the storage.</li></ul></div>
+  </div>
+
+  <div class="subh" data-toc="Working with FILE values">Working with FILE values</div>
+  <table class="t rv">
+    <tr><th style="width:190px">Task</th><th>SQL</th><th>Python (a FILE value arrives as <code>FileRef</code>)</th></tr>
+    <tr><td>List files as FILE values</td><td><code>list_files('/Volumes/...')</code></td><td><code>spark.sql(..., args=...)</code> as above, or Auto Loader with <code>cloudFiles.format = "file"</code></td></tr>
+    <tr><td>Read metadata</td><td><code>file.uri</code>, <code>file.size</code>, <code>file.content_type</code>, <code>file.checksum</code></td><td><code>ref.uri</code>, <code>ref.size</code>, <code>ref.content_type</code></td></tr>
+    <tr><td>Read contents</td><td><code>CAST(file AS BINARY)</code>, <code>ai_parse_document(file)</code></td><td><code>ref.open()</code> returns a binary stream; <code>ref.as_local_file()</code> returns a local path</td></tr>
+    <tr><td>Create a FILE value</td><td>Built-in FILE functions (see quickstart)</td><td><code>from_bytes()</code>, <code>from_local_file()</code> in a session-scoped UDF</td></tr>
+  </table>
+  <p class="sub mt">A UDF registered in Unity Catalog with <code>CREATE FUNCTION</code> can read FILE metadata but not file contents. Parsers that must open files therefore stay session-scoped; see <a href="extraction.html#practice">The approaches in practice</a>. Full list: <a href="https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-file-functions-quickstart" target="_blank" rel="noopener">FILE functions quickstart</a>.</p>
+
+  <div class="card note mt z rv"><h3>Design constraints</h3><p>A FILE column cannot be a partition, clustering, join, GROUP BY or MAP key; use <code>file.uri</code> instead. The PySpark DataFrame API cannot declare FILE MANAGED or FILE EXTERNAL table columns, so outside pipelines create the target table with one SQL DDL statement; a Lakeflow pipeline can declare it in the table schema. <a href="https://docs.databricks.com/aws/en/unstructured/file" target="_blank" rel="noopener">FILE type and unstructured data</a></p></div>
+</section>
+
+<section class="sec" id="auto-loader">
+  <div class="eyebrow">Files into tables</div>
+  <h2>Incremental discovery with Auto Loader</h2>
+  <p class="lede"><code>spark.read</code> reads whatever is in a folder each time it runs. Auto Loader, <code>format("cloudFiles")</code>, is a Structured Streaming source that remembers which files it already processed and returns only new ones. It reads the same formats as <code>spark.read</code>, plus <code>file</code> (FILE values) and <code>binaryFile</code> (bytes). Structured Streaming provides the engine around it: micro-batches, a checkpoint that records progress, and a trigger that decides when batches run. Use the panel to add files, run micro-batches, re-upload a file and restart the stream.</p>
+
+  <div class="card sim rv" id="sim">
+    <div class="simctl">
+      <div><span class="lbl">format</span><div class="seg" data-g="fmt"><button data-v="file" class="on">PDF invoices as FILE</button><button data-v="csv">CSV records</button></div></div>
+      <div><span class="lbl">discovery</span><div class="seg" data-g="mode"><button data-v="list" class="on">Directory listing</button><button data-v="event">File events</button></div></div>
+      <div><span class="lbl">allowOverwrites</span><div class="seg" data-g="ow"><button data-v="off" class="on">false</button><button data-v="on">true</button></div></div>
+    </div>
+    <div class="acts"><button id="simAdd">Add 2 files</button><button id="simOver">Re-upload first file, same name</button><button id="simRun" class="pri">Run micro-batch</button><button id="simRestart">Restart stream</button><button id="simReset">Reset</button></div>
+    <div class="simgrid">
+      <div class="sp"><div class="label">Volume path</div><ul id="simFiles"></ul></div>
+      <div class="sp"><div class="label">Auto Loader</div>
+        <dl class="kv"><dt>cloudFiles.format</dt><dd id="kvFmt"></dd><dt>discovery</dt><dd id="kvMode"></dd><dt>listings</dt><dd id="kvList">0</dd><dt>objects examined</dt><dd id="kvSeen">0</dd><dt>last batch_id</dt><dd id="kvBatch">&ndash;</dd></dl>
+        <div class="msg" id="simMsg"></div></div>
+      <div class="sp"><div class="label">Checkpoint: files committed</div><ul id="simCk"></ul></div>
+    </div>
+    <div class="simtbl"><div class="label">Target Delta table <span id="simCount"></span></div><table id="simTbl"></table></div>
+  </div>
+
+  <div class="label mt2">Every streaming flow has four parts</div>
+  <div class="eq rv">
+    <div class="card z"><b>Source</b><span>Auto Loader, a Delta table, Kafka</span></div><div class="op">+</div>
+    <div class="card z"><b>Sink</b><span>Delta table, foreachBatch, noop</span></div><div class="op">+</div>
+    <div class="card z"><b>Checkpoint</b><span>progress record, one per flow</span></div><div class="op">+</div>
+    <div class="card z"><b>Trigger</b><span>when micro-batches run</span></div>
+  </div>
+  <div class="card key mt z rv"><p style="margin:0"><b>readStream on its own is a plan.</b> Nothing is read until a sink starts the query with <code>writeStream ... .toTable()</code>, or until a pipeline update runs the streaming table.</p></div>
+
+  <div class="g3 mt">
+    <div class="card z rv" data-toc="What becomes a row"><h3>What becomes a row</h3><p>For CSV, JSON or Parquet, each record becomes a row. For <code>cloudFiles.format = "file"</code>, each file becomes one row with <code>path</code>, <code>size</code>, <code>modification_time</code> and a <code>file</code> FILE value. <code>binaryFile</code> gives the same row with the bytes in a <code>content</code> column instead.</p></div>
+    <div class="card z rv" data-toc="Listing or file events"><h3>Listing or file events</h3><p>Directory listing reads the folder on every batch; cost grows with folder size and there is no setup. With file events enabled on the external location, Auto Loader reads new-file notifications instead (<code>cloudFiles.useManagedFileEvents = true</code>). Run it at least every 7 days, or the next run falls back to one full listing.</p></div>
+    <div class="card z rv" data-toc="Exactly once"><h3>Exactly once</h3><p>The checkpoint and the Delta commit together mean each file is committed once, even after a failure and retry. A file re-uploaded under the same name is skipped unless <code>cloudFiles.allowOverwrites</code> is set. A new checkpoint means a full reload. Use one checkpoint per stream and never share one.</p></div>
+  </div>
+
+  <div class="label mt2">Sinks</div>
+  <div class="g3">
+    <div class="card z rv"><h3>Delta table</h3><p>The normal sink. Exactly-once together with the checkpoint.</p></div>
+    <div class="card z rv"><h3>foreachBatch</h3><p>Your function receives each micro-batch: MERGE into a target, write two tables, call an API. Make it idempotent, for example with the <code>txnAppId</code> and <code>txnVersion</code> write options set to the batch id.</p></div>
+    <div class="card z rv"><h3>noop</h3><p>Reads everything and writes nothing. Useful to test a source and measure throughput.</p></div>
+  </div>
+
+  <div class="label mt2">Triggers</div>
+  <div class="g4">
+    <div class="card z rv"><h3>default</h3><p class="sub">Next batch as soon as the last one ends.</p><div class="tlx"><i style="left:2%"></i><i style="left:14%;transition-delay:.05s"></i><i style="left:26%;transition-delay:.1s"></i><i style="left:38%;transition-delay:.15s"></i><i style="left:50%;transition-delay:.2s"></i><i style="left:62%;transition-delay:.25s"></i><i style="left:74%;transition-delay:.3s"></i><i style="left:86%;transition-delay:.35s"></i></div></div>
+    <div class="card z rv"><h3>processingTime="5 minutes"</h3><p class="sub">Fixed interval, always running.</p><div class="tlx"><i style="left:5%"></i><i style="left:35%;transition-delay:.1s"></i><i style="left:65%;transition-delay:.2s"></i><i style="left:93%;transition-delay:.3s"></i></div></div>
+    <div class="card z rv"><h3>availableNow=True</h3><p class="sub">Process what is there, then stop.</p><div class="tlx"><i style="left:5%"></i><i style="left:12%;transition-delay:.1s"></i><i style="left:19%;transition-delay:.2s"></i></div></div>
+    <div class="card z rv"><h3>real-time mode</h3><p class="sub">Sub-second latency, continuously running.</p><div class="tlx rt"></div></div>
+  </div>
+  <div class="card ok mt z rv" data-toc="Orchestration"><h3>Orchestration</h3><p>For file workloads, <code>availableNow</code> in a Lakeflow Job gives incremental processing at batch cost. Two ways to start the job, and both work for push and pull:</p><ul>
+    <li><b>File arrival trigger</b>: fires when new files land in a volume or external location. Suits push, where arrival time is unpredictable and latency matters.</li>
+    <li><b>Cron schedule</b>: runs at fixed times and picks up whatever arrived. Suits pull, where the fetch task runs first and the ingestion task follows, and push when a daily or hourly cadence is enough.</li></ul>
+    <p>In a Lakeflow pipeline the equivalent choice is triggered or continuous mode, with the pipeline itself started by the same job triggers.</p></div>
+</section>
+
+<section class="sec" id="lifecycle">
+  <div class="eyebrow">Files into tables</div>
+  <h2>File lifecycle and retention</h2>
+  <p class="lede">Files keep arriving and copies accumulate in several places. Decide up front how long each copy is kept, what removes it, and how to purge one file completely when a retention rule or a request requires it.</p>
+
+  <table class="t rv">
+    <tr><th style="width:170px">Location</th><th>What it holds</th><th>What removes it</th></tr>
+    <tr><td>Drop zone (external volume)</td><td>Originals as delivered by producers</td><td>An S3 lifecycle rule, for example expire after 30 days, or Auto Loader <code>cleanSource</code></td></tr>
+    <tr><td>FileSpace (managed volume)</td><td>Copies behind FILE MANAGED columns</td><td>Deleting or updating the row makes the copy eligible; you run the cleanup yourself for now</td></tr>
+    <tr><td>Checkpoints</td><td>Which files and table versions were processed</td><td>Kept as long as the stream lives; deleting one means a full reprocess</td></tr>
+    <tr><td>Registry and parsed tables</td><td>Rows and metadata, including path and size</td><td><code>DELETE</code>, then <code>VACUUM</code> to remove old data files from Delta history</td></tr>
+  </table>
+
+  <div class="g2 mt">
+    <div class="card z rv" data-toc="cleanSource"><h3>Auto Loader cleanSource</h3><p>Auto Loader can move or delete source files after they are committed: <code>cloudFiles.cleanSource</code> set to <code>MOVE</code> or <code>DELETE</code>, with <code>cloudFiles.cleanSource.retentionDuration</code> and, for MOVE, <code>cloudFiles.cleanSource.moveDestination</code>. Use it only when one stream owns the folder. When several streams read the same drop zone, one stream's cleanup removes files the others have not read yet; use a lifecycle rule instead. <a href="https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options" target="_blank" rel="noopener">Auto Loader options</a></p></div>
+    <div class="card z rv" data-toc="Purging one file"><h3>Purging one file completely</h3><ol>
+      <li>Delete its rows in parsed, silver and gold tables, keyed on <code>file.uri</code> or a business key.</li>
+      <li>Delete its registry row, so the FileSpace copy becomes eligible for cleanup, then run that cleanup.</li>
+      <li>Delete the original from the drop zone if it has not expired.</li>
+      <li>Run <code>VACUUM</code> on each table so the deleted rows leave Delta history.</li></ol>
+      <p class="mt">Streams reading an append-only table fail on a commit that deletes rows. Set <code>skipChangeCommits</code> on those readers, or use Change Data Feed if deletes must flow downstream (see <a href="architecture.html#workflow">Registry and parse workflow</a>).</p></div>
+  </div>
+</section>
+
+<section class="sec" id="file-registry">
+  <div class="eyebrow">Files into tables</div>
+  <h2>The file registry</h2>
+  <p class="lede">A file registry is an inventory table: one row per file received, holding a governed reference to the file and its metadata, and nothing parsed yet. It separates two concerns. Discovery answers "which files have arrived"; parsing answers "what is inside them". Each concept above answers one question that the registry needs.</p>
+
+  <div class="stackfit rv">
+    <div class="q z"><div class="k">Where is it?</div><b>Volume</b><p>A governed path in object storage that every tool can read.</p></div>
+    <div class="q z"><div class="k">Is it new?</div><b>Auto Loader</b><p>Discovers files not yet processed, by listing or file events.</p></div>
+    <div class="q z"><div class="k">Was it handled?</div><b>Checkpoint + trigger</b><p>Records committed files and decides when batches run.</p></div>
+    <div class="q z"><div class="k">What does a row hold?</div><b>FILE type</b><p>A reference with metadata; MANAGED keeps its own copy.</p></div>
+    <div class="res"><b>Result: <code>invoice_file_registry</code>.</b> One append-only row per received file: source path, size, arrival time and a FILE MANAGED reference. Parsing reads from this table (covered in <a href="extraction.html">Information extraction</a>), so discovery and parsing can change and fail independently. It is raw data about raw files, so it lives in bronze.</div>
+  </div>
+
+  <div class="g2 mt2">
+    <div class="card z rv" data-toc="Procedural version"><h3 style="color:var(--blue)">Procedural: Structured Streaming in a job</h3><p>You own the checkpoint path, trigger and target table.</p>
+<pre class="code"><span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+<span class="c"># One-time DDL: PySpark cannot declare a FILE MANAGED column</span>
+spark.sql(
+    <span class="s">"""
+    CREATE TABLE IF NOT EXISTS bronze.file_vendor.invoice_file_registry (
+        path STRING,
+        size BIGINT,
+        modification_time TIMESTAMP,
+        file FILE MANAGED,
+        ingested_ts TIMESTAMP
+    )
+    TBLPROPERTIES (
+        'databricks.filespace-preview' = '/Volumes/bronze/file_vendor/invoice_filespace/'
+    )
+    """</span>
+)
+
+(
+    spark.readStream.format(<span class="s">"cloudFiles"</span>)
+    .option(<span class="s">"cloudFiles.format"</span>, <span class="s">"file"</span>)
+    .option(<span class="s">"cloudFiles.useManagedFileEvents"</span>, <span class="s">"true"</span>)
+    .option(<span class="s">"pathGlobFilter"</span>, <span class="s">"*.pdf"</span>)
+    .load(<span class="s">"/Volumes/bronze/file_vendor/invoice_file_drop/"</span>)
+    .withColumn(<span class="s">"ingested_ts"</span>, F.current_timestamp())
+    .writeStream.option(
+        <span class="s">"checkpointLocation"</span>,
+        <span class="s">"/Volumes/bronze/file_vendor/pipeline_checkpoint/invoice_file_registry"</span>,
+    )
+    .trigger(availableNow=<span class="k">True</span>)
+    .toTable(<span class="s">"bronze.file_vendor.invoice_file_registry"</span>)
+)</pre></div>
+    <div class="card z rv" data-toc="Pipeline version"><h3 style="color:var(--acc)">Declarative: a Lakeflow pipeline</h3><p>The pipeline owns checkpoints, retries and dependencies. Set the pipeline channel to PREVIEW for FILE ingestion.</p>
+<pre class="code"><span class="k">from</span> pyspark <span class="k">import</span> pipelines <span class="k">as</span> dp
+
+<span class="k">@dp.table</span>(
+    name=<span class="s">"bronze.file_vendor.invoice_file_registry"</span>,
+    schema=<span class="s">"path STRING, size BIGINT, modification_time TIMESTAMP, file FILE MANAGED"</span>,
+    table_properties={
+        <span class="s">"databricks.filespace-preview"</span>: <span class="s">"/Volumes/bronze/file_vendor/invoice_filespace/"</span>
+    },
+)
+<span class="k">def</span> invoice_file_registry():
+    <span class="k">return</span> (
+        spark.readStream.format(<span class="s">"cloudFiles"</span>)
+        .option(<span class="s">"cloudFiles.format"</span>, <span class="s">"file"</span>)
+        .option(<span class="s">"cloudFiles.useManagedFileEvents"</span>, <span class="s">"true"</span>)
+        .option(<span class="s">"pathGlobFilter"</span>, <span class="s">"*.pdf"</span>)
+        .load(<span class="s">"/Volumes/bronze/file_vendor/invoice_file_drop/"</span>)
+    )</pre>
+      <p class="sub mt">Choose the procedural form when you need custom control flow; choose the pipeline for straightforward flows where you want the platform to manage state.</p></div>
+  </div>
+
+  <div class="pager">
+    <a href="storage.html"><span>Previous</span><b>&larr; File storage and related concepts</b></a>
+    <a class="next-p" href="extraction.html"><span>Next</span><b>Information extraction &rarr;</b></a>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:.35rem">Unstructured and Specialized Files on Databricks &middot; Disclaimer</p>
+  <p>Platform interfaces, APIs, limits, and feature statuses evolve rapidly. Verify the linked official documentation before building for production. The architectural principles—governed storage, incremental discovery, a file registry, and traceable Delta tables—remain durable.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/js/bytes-to-insight.js"></script>
+</body>
+</html>

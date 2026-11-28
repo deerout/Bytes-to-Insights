@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Storage and Related Concepts — From Bytes to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t"><a href="index.html">Unstructured and Specialized Files on Databricks</a><span>File storage and related concepts</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button><button id="navOutline" type="button" title="Show the subsections under each section">Detailed outline</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">File storage and related concepts<span class="gs">Volumes, credentials</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="storage.html#volumes" data-sec>Volumes and file paths</a>
+      <a href="storage.html#managed-external" data-sec>Managed and external volumes</a>
+      <a href="storage.html#credentials" data-sec>The credential chain</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Files into tables<span class="gs">Arrival, FILE type, Auto Loader, lifecycle</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="files-into-tables.html#arrival" data-sec>How files arrive</a>
+      <a href="files-into-tables.html#file-type" data-sec>Files as rows: the FILE type</a>
+      <a href="files-into-tables.html#auto-loader" data-sec>Incremental discovery with Auto Loader</a>
+      <a href="files-into-tables.html#lifecycle" data-sec>File lifecycle and retention</a>
+      <a href="files-into-tables.html#file-registry" data-sec>The file registry</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Information extraction<span class="gs">Five approaches, scale</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="extraction.html#choosing" data-sec>Choosing an extraction approach</a>
+      <a href="extraction.html#practice" data-sec>The approaches in practice</a>
+      <a href="extraction.html#scale" data-sec>Running parsers at scale</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Reference architecture<span class="gs">Supplier invoices end to end</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="architecture.html#scenario" data-sec>Scenario and design</a>
+      <a href="architecture.html#workflow" data-sec>Registry and parse workflow</a>
+      <a href="architecture.html#access" data-sec>Access and operations</a>
+      <a href="architecture.html#refs" data-sec>Documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section class="part" style="border-top:0;padding-top:16px">
+  <div class="eyebrow">Storage</div>
+  <h1>File storage and related concepts</h1>
+  <p class="lede">Before any ingestion code runs, files need a governed place to live. This section covers what a Unity Catalog volume is, how each interface reaches it, the choice between managed and external volumes, and the identity chain that lets Databricks read a bucket.</p>
+  <div class="map rv" data-focus="p1"></div>
+  <div class="maplegend"><span><i class="hl"></i>Covered here</span><span><i class="done"></i>Covered earlier</span><span><i></i>Covered later</span></div>
+</section>
+
+<section class="sec" id="volumes">
+  <div class="eyebrow">File storage</div>
+  <h2>Volumes and file paths</h2>
+  <p class="lede">A Unity Catalog volume is a governed folder for files of any type, backed by cloud object storage. It sits next to tables in a schema, has an owner and permissions like a table, and gives every file a path under <code>/Volumes</code> that works identically from Spark, SQL, Python, the CLI and the REST API.</p>
+
+  <div class="ns rv">
+    <div class="lv uc z"><div class="k">metastore</div><b>Unity Catalog</b>Permissions, lineage and audit for everything below.</div>
+    <div class="lv uc z"><div class="k">catalog</div><b>bronze</b>Unity Catalog object.</div>
+    <div class="lv uc z"><div class="k">schema</div><b>file_vendor</b>Named after the source. Holds tables and volumes.</div>
+    <div class="lv uc z"><div class="k">volume</div><b>invoice_file_drop</b>Unity Catalog object mapped to a storage folder.</div>
+    <div class="lv z"><div class="k">folder</div><b>2026/11/</b>Ordinary folder, created with any file API.</div>
+    <div class="lv z"><div class="k">file</div><b>inv_001.pdf</b>Ordinary file, any format.</div>
+  </div>
+  <div class="nspath rv">/Volumes/<span class="c1">bronze</span>/<span class="c2">file_vendor</span>/<span class="c3">invoice_file_drop</span>/<span class="c4">2026/11/inv_001.pdf</span></div>
+  <p class="sub">The first three levels after <code>/Volumes</code> are Unity Catalog objects and cannot be created or deleted with file commands. Everything below them is ordinary folders and files.</p>
+
+  <div class="subh" data-toc="Interfaces and where they run">Interfaces and where they run</div>
+  <table class="t rv">
+    <tr><th style="width:150px">Interface</th><th>Example</th><th style="width:210px">Runs on</th><th style="width:200px">Typical use</th></tr>
+    <tr><td>Spark readers</td><td><code>spark.read.format("binaryFile")</code>, <code>read_files</code>, <code>list_files</code>, Auto Loader</td><td>The cluster, spread across tasks</td><td>Ingestion and parsing at scale</td></tr>
+    <tr><td>Python file APIs</td><td><code>os.listdir</code>, <code>open()</code>, <code>shutil.copy</code></td><td>The driver in a notebook cell; executors inside a UDF</td><td>Libraries that need a local path</td></tr>
+    <tr><td>dbutils.fs</td><td><code>dbutils.fs.ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code></td><td>The driver, in notebooks and jobs</td><td>File management from code</td></tr>
+    <tr><td>SQL</td><td><code>LIST '/Volumes/...'</code>, <code>list_files()</code>, <code>read_files()</code></td><td>SQL warehouse or cluster</td><td>Inspecting folders from SQL</td></tr>
+    <tr><td>SQL PUT / GET / REMOVE</td><td>Through the JDBC, ODBC or Python SQL connector</td><td>SQL warehouse, called from a client</td><td>Upload and download from client tools</td></tr>
+    <tr><td>Files API, CLI, SDK</td><td><code>/api/2.0/fs/files/Volumes/...</code>, <code>databricks fs cp</code>, <code>WorkspaceClient().files</code></td><td>Any machine that can reach the workspace</td><td>CI/CD, scripts, applications</td></tr>
+  </table>
+<pre class="code z rv">path = <span class="s">"/Volumes/bronze/file_vendor/invoice_file_drop/"</span>
+
+<span class="c"># Spark: one row per file with path, length, and bytes</span>
+spark.read.format(<span class="s">"binaryFile"</span>).load(path)
+
+<span class="c"># Python: runs on the driver</span>
+<span class="k">import</span> os
+os.listdir(path)
+
+<span class="c"># Databricks utilities</span>
+dbutils.fs.ls(path)</pre>
+
+  <div class="subh" data-toc="Limits worth designing around">Limits worth designing around</div>
+  <div class="g2">
+    <div class="card note z rv"><h3>Whole-file writes</h3><p>Volumes do not support appending to a file or writing at random positions. Libraries that edit a file in place, such as zip, xlsx or SQLite writers, should write to local disk first and then copy the finished file to the volume.</p>
+<pre class="code">report_df.toPandas().to_excel(<span class="s">"/tmp/supplier_summary.xlsx"</span>, index=<span class="k">False</span>)
+shutil.copy(
+    <span class="s">"/tmp/supplier_summary.xlsx"</span>,
+    <span class="s">"/Volumes/bronze/file_vendor/invoice_file_drop/summary.xlsx"</span>,
+)</pre></div>
+    <div class="card note z rv"><h3>Upload size</h3><p>Volumes hold files up to the size the cloud storage allows. Uploads through the Databricks UI are limited to 5 GB; for larger files use the Databricks SDK for Python or multipart upload in the Files API. Producers writing straight to S3 are not affected.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="managed-external">
+  <div class="eyebrow">File storage</div>
+  <h2>Managed and external volumes</h2>
+  <p class="lede">Both give you a <code>/Volumes/...</code> path and Unity Catalog permissions. They differ in who chooses the storage location, who can write to it, and what happens on <code>DROP VOLUME</code>.</p>
+
+  <table class="t rv">
+    <tr><th style="width:150px"></th><th style="color:var(--blue)">Managed volume</th><th style="color:var(--amber)">External volume</th></tr>
+    <tr><td>Storage</td><td>Unity Catalog picks a folder inside the catalog or schema managed storage.</td><td>You point it at a folder inside a registered external location.</td></tr>
+    <tr><td>Access path</td><td><code>/Volumes/...</code> only.</td><td><code>/Volumes/...</code> inside Databricks; the cloud URI, for example <code>s3://bucket/prefix/</code>, for systems with their own cloud permissions.</td></tr>
+    <tr><td>Writers</td><td>Databricks interfaces only: Spark, Python, dbutils, Files API, CLI, SDK, SQL <code>PUT</code>.</td><td>Databricks, plus outside systems with cloud permissions on that prefix: a supplier's export job, an SFTP-to-S3 service, an application.</td></tr>
+    <tr><td>DROP VOLUME</td><td>Files are kept for 7 days and <code>UNDROP VOLUME</code> works; after that they are purged.</td><td>Only the Unity Catalog object is removed. The files stay in your bucket.</td></tr>
+    <tr><td>Use it for</td><td>Files Databricks workloads create and read: FileSpaces behind FILE MANAGED columns, checkpoints, files fetched by a pull job.</td><td>Drop zones written by producer systems, and files other tools must keep reading at the same path.</td></tr>
+  </table>
+  <div class="card ok mt z rv"><p style="margin:0"><b>Recommendation.</b> Databricks recommends external volumes for files that external systems write, and for landing areas of raw data produced outside Databricks. See <a href="https://docs.databricks.com/aws/en/external-access/" target="_blank" rel="noopener">Access Databricks data using external systems</a> and <a href="https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices" target="_blank" rel="noopener">Unity Catalog best practices</a>.</p></div>
+
+  <div class="subh" data-toc="Files in another cloud">Files in another cloud</div>
+  <p class="sub">A volume lives in the same cloud as the workspace: S3 on AWS, ADLS Gen2 on Azure, Google Cloud Storage on Google Cloud. If a supplier exports to Azure Blob while the workspace runs on AWS:</p>
+  <div class="routes">
+    <div class="card z rv"><h3>Producer in another cloud</h3><p class="sub">For example Azure Blob.</p></div>
+    <div class="rv">
+      <div class="route x z"><span class="m">Unsupported</span>Register the foreign container directly as an external volume.</div>
+      <div class="route v z"><span class="m">Option A</span>Copy or replicate into your cloud's storage, then register it.</div>
+      <div class="route v z"><span class="m">Option B</span>Pull with a job or connector and write into a managed volume.</div>
+    </div>
+    <div class="card z rv"><h3>Volume in your cloud</h3><p class="sub">Governed by Unity Catalog.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="credentials">
+  <div class="eyebrow">File storage</div>
+  <h2>The credential chain</h2>
+  <p class="lede">An external volume reaches S3 through a chain of four objects. Each lives in a different place and is usually owned by a different team. People and jobs only ever work with the last one.</p>
+
+  <div class="chain rv">
+    <div class="card z"><div class="who">Cloud admin</div><h3>IAM role</h3><p>A permissions policy allows <code>s3:GetObject</code>, <code>s3:PutObject</code> and <code>s3:ListBucket</code> on the bucket. A trust policy lets the Unity Catalog role assume it using an external ID.</p>
+<pre class="code">arn:aws:iam::&lt;acct&gt;:role/
+  uc-invoice-file-drop</pre>
+      <div class="where">Lives in: AWS IAM in your account. Both policies are attached to the role. An optional bucket policy lives on the S3 bucket.</div></div>
+    <div class="arr" style="--dl:0s"><i></i></div>
+    <div class="card z"><div class="who">Metastore admin</div><h3>Storage credential</h3><p>Wraps the IAM role. It holds access but no path. One credential can back many external locations.</p>
+<pre class="code">invoice_file_drop_credential
+  &rarr; IAM role ARN</pre>
+      <div class="where">Lives in: the Unity Catalog metastore, not in a catalog.</div></div>
+    <div class="arr" style="--dl:.6s"><i></i></div>
+    <div class="card z"><div class="who">Platform admin</div><h3>External location</h3><p>A path plus a credential: governed entry to one S3 prefix. File events for Auto Loader are enabled here.</p>
+<pre class="code">s3://acme-file-drop/
+  + invoice_file_drop_credential</pre>
+      <div class="where">Lives in: the metastore. Can be bound to specific workspaces.</div></div>
+    <div class="arr" style="--dl:1.2s"><i></i></div>
+    <div class="card z"><div class="who">Deployment service principal</div><h3>External volume</h3><p>Registers one folder under the location as a volume. Readers never see the credential or the bucket policy.</p>
+<pre class="code">bronze.file_vendor.invoice_file_drop
+  &rarr; s3://acme-file-drop/invoice/</pre>
+      <div class="where">Lives in: a schema, <code>catalog.schema.volume</code>.</div></div>
+  </div>
+  <p class="sub mt">Each object is created once, through Catalog Explorer, SQL, the REST API or Terraform (<code>databricks_storage_credential</code>, <code>databricks_external_location</code>, <code>databricks_volume</code>). Keep the setup in version control with the rest of the platform code.</p>
+
+  <div class="g3 mt">
+    <div class="card z rv"><div class="label">Grants on the external location</div><span class="tag">CREATE EXTERNAL VOLUME</span><span class="tag">READ FILES</span><span class="tag">WRITE FILES</span><p class="mt">For the deployment service principal that creates volumes. People and jobs work through volumes.</p></div>
+    <div class="card z rv"><div class="label">Grants on the volume</div><span class="tag">READ VOLUME</span><span class="tag">WRITE VOLUME</span><p class="mt">READ VOLUME for the identity that ingests and parses files. WRITE VOLUME only for whoever lands files through Databricks. Callers also need USE CATALOG and USE SCHEMA.</p></div>
+    <div class="card note z rv"><div class="label">Managed storage uses the same chain</div><p>A catalog or schema managed location also sits on an external location, unless it uses Databricks default storage. Keep direct S3 access to managed storage away from other identities, since it bypasses Unity Catalog permissions, audit and lineage.</p></div>
+  </div>
+
+  <div class="subh" data-toc="Credential vending">Credential vending: how access reaches the compute</div>
+  <div class="g2">
+    <div class="card info z rv"><h3>Inside Databricks</h3><p>When code reads <code>/Volumes/bronze/file_vendor/invoice_file_drop/...</code>, Unity Catalog checks the caller's grants and gives the compute short-lived credentials scoped to that storage path, derived from the storage credential. The IAM role is never exposed to the user or the notebook, and every access is audited against the caller's identity.</p></div>
+    <div class="card info z rv"><h3>For external engines</h3><p>Volume credential vending lets an outside engine request the same short-lived, volume-scoped credentials through the Unity Catalog REST API. The requesting principal needs EXTERNAL USE SCHEMA on the schema plus READ VOLUME, or READ VOLUME and WRITE VOLUME for writes, and external data access must be enabled on the metastore. <a href="https://docs.databricks.com/aws/en/external-access/credential-vending" target="_blank" rel="noopener">Credential vending</a></p></div>
+  </div>
+
+  <div class="pager">
+    <a href="index.html"><span>Previous</span><b>&larr; Scope and roadmap</b></a>
+    <a class="next-p" href="files-into-tables.html"><span>Next</span><b>Files into tables &rarr;</b></a>
+  </div>
+</section>
+
+<footer>
+  <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:.35rem">Unstructured and Specialized Files on Databricks &middot; Disclaimer</p>
+  <p>Platform interfaces, APIs, limits, and feature statuses evolve rapidly. Verify the linked official documentation before building for production. The architectural principles—governed storage, incremental discovery, a file registry, and traceable Delta tables—remain durable.</p>
+</footer>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="../../assets/js/bytes-to-insight.js"></script>
+</body>
+</html>
