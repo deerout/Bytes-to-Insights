@@ -100,7 +100,7 @@
 <div class="wrap">
 <section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Extensibility &amp; reference</div><h1>Custom connectors and reference</h1><p class="lede">Implement the Python LakeflowConnect interface for unsupported sources, plus legacy DLT mapping, glossary, and official documentation.</p></section>
 <section id="connector-interface" class="sec">
-  <div class="eyebrow">05.1 · Contract <span class="badge beta">Beta</span></div>
+  <div class="eyebrow">Contract <span class="badge beta">Beta</span></div>
   <h2>The LakeflowConnect interface</h2>
   <p class="lede">Implement one Python class that lists tables, returns schemas, declares ingestion mode (<code>snapshot</code>, <code>cdc</code>, <code>cdc_with_deletes</code>, or <code>append</code>), and yields records from an offset.</p>
 <pre class="code" data-lang="python">class LakeflowConnect:
@@ -112,7 +112,7 @@
     def read_table_deletes(self, table_name, start_offset, table_options): ...  # only for cdc_with_deletes</pre>
 </section>
 <section id="offset-protocol" class="sec">
-  <div class="eyebrow">05.2 · Offsets</div>
+  <div class="eyebrow">Offsets</div>
   <h2>The offset protocol</h2>
   <p class="lede">The framework calls <code>read_table</code> repeatedly, passing the previous <code>end_offset</code> as the next <code>start_offset</code>. The loop terminates only when <code>end_offset == start_offset</code>. Returning a fresh timestamp with 0 rows causes an infinite update.</p>
   <div class="sim rv" id="offSim">
@@ -123,7 +123,7 @@
   </div>
 </section>
 <section id="build-test-deploy" class="sec">
-  <div class="eyebrow">05.3 · Workflow</div>
+  <div class="eyebrow">Workflow</div>
   <h2>Build, test, deploy</h2>
   <ol class="steps rv">
     <li><b>Probe the API:</b> verify auth, pagination, rate limits, and server-side cursor filtering.</li>
@@ -134,7 +134,7 @@
   </ol>
 </section>
 <section id="community-lab" class="sec">
-  <div class="eyebrow">05.4 · Verification checklist</div>
+  <div class="eyebrow">Verification checklist</div>
   <h2>Testing a community connector end to end</h2>
   <ul class="check rv" id="labCheck">
     <li>Locate the connector under <b>Add data &rarr; Community and custom connectors</b></li>
@@ -146,7 +146,7 @@
   </ul>
 </section>
 <section id="private-vs-community" class="sec">
-  <div class="eyebrow">05.5 · Distribution</div>
+  <div class="eyebrow">Distribution</div>
   <h2>Private vs. community connector</h2>
   <div class="compare rv">
     <div class="compare-side"><div class="compare-head left">Private (custom) connector</div><div class="compare-body"><ul><li>Lives in your Git repo and workspace only</li><li>Best for internal APIs, proprietary schemas, or regulated sources</li><li>You own maintenance and upgrades</li></ul></div></div>
@@ -154,7 +154,7 @@
   </div>
 </section>
 <section id="legacy-dlt" class="sec">
-  <div class="eyebrow">RF.1 · Legacy DLT</div>
+  <div class="eyebrow">Legacy DLT</div>
   <h2>Coming from Delta Live Tables (DLT)</h2>
   <p class="lede">Delta Live Tables was renamed to <b>Lakeflow Spark Declarative Pipelines</b>. Legacy <code>dlt</code> pipelines still run, and their output tables were always Delta tables. In new code, use <code>pyspark.pipelines</code>, default publishing mode (one pipeline can write to multiple catalogs/schemas), and explicit <code>AUTO CDC INTO</code> syntax.</p>
   <table class="t rv">
@@ -171,7 +171,7 @@
   </table>
 </section>
 <section id="glossary" class="sec">
-  <div class="eyebrow">RF.2 · Glossary</div>
+  <div class="eyebrow">Glossary</div>
   <h2>Glossary</h2>
   <table class="t rv">
     <tbody>
@@ -191,7 +191,7 @@
   </table>
 </section>
 <section id="official-docs" class="sec">
-  <div class="eyebrow">RF.3 · Documentation</div>
+  <div class="eyebrow">Documentation</div>
   <h2>Official Databricks documentation</h2>
   <div class="g2 rv">
     <div class="card"><h3>Ingestion</h3><ul>

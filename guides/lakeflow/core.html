@@ -100,7 +100,7 @@
 <div class="wrap">
 <section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Core concepts</div><h1>Pipelines, jobs, and the dataflow graph</h1><p class="lede">Understand the boundary between a declarative pipeline and a procedural job, run a three-table pipeline, and read any pipeline definition.</p></section>
 <section id="pipeline-vs-job" class="sec">
-  <div class="eyebrow">01.1 · Disambiguation</div>
+  <div class="eyebrow">Disambiguation</div>
   <h2>Lakeflow pipeline vs. Lakeflow job</h2>
   <p class="lede">A <b>Lakeflow job</b> is a procedural task orchestrator: it runs notebooks, SQL scripts, dbt tasks, or pipelines in a sequence you wire together, and it only knows whether each task succeeded or failed. A <b>Lakeflow pipeline</b> is a declarative program about tables: it reads your SQL or Python definitions, infers table dependencies, and executes an <b>update</b>.</p>
   <table class="t rv">
@@ -115,7 +115,7 @@
   </table>
 </section>
 <section id="declarative-model" class="sec">
-  <div class="eyebrow">01.2 · Execution model</div>
+  <div class="eyebrow">Execution model</div>
   <h2>Declarative vs. procedural</h2>
   <p class="lede">In a procedural Structured Streaming notebook, you manage the stream reader, checkpoint directory, trigger, retries, and task order. In a declarative pipeline, you declare the target table and query; the engine handles execution order, checkpoints, transient retries, and incremental state.</p>
   <div class="compare rv">
@@ -161,7 +161,7 @@
   <div class="callout rv"><b>When procedural is still better:</b> use a <b>Lakeflow Job</b> (<code>for_each_task</code>, <code>condition_task</code>, or notebooks) when control flow happens <i>between</i> execution steps (branching on row counts, calling external APIs mid-run, or computing the table list dynamically at runtime).</div>
 </section>
 <section id="first-pipeline" class="sec">
-  <div class="eyebrow">01.4 · Example 1 · hands-on</div>
+  <div class="eyebrow">Example 1 · hands-on</div>
   <h2>Your first pipeline: bronze &rarr; silver &rarr; gold</h2>
   <p class="lede">Create a pipeline named <code>events_pipeline_dev</code> (serverless, pointing at your dev catalog), attach a SQL notebook with the three statements below, and click <b>Start</b>. The sample dataset ships in every Databricks workspace.</p>
 <pre class="code" data-lang="sql">CREATE SCHEMA IF NOT EXISTS dev_bronze.events;
@@ -190,7 +190,7 @@ GROUP BY event_date, action;</pre>
   <p class="mt"><b>What happens on run 1 vs. run 2:</b> On the first run, the engine parses all three statements, infers <code>raw &rarr; clean &rarr; daily_summary</code>, ingests 100,000 JSON events, and records checkpoints. Click <b>Start</b> a second time: bronze skips every already-read file and finishes in seconds.</p>
 </section>
 <section id="pipeline-anatomy" class="sec">
-  <div class="eyebrow">01.5 · Syntax</div>
+  <div class="eyebrow">Syntax</div>
   <h2>Anatomy of a pipeline definition</h2>
   <p class="lede">Every pipeline file declares datasets and how data flows into them. Click any highlighted part in the SQL or Python code below to see what it controls.</p>
   <div class="anat-wrap rv" id="anatSim">
@@ -239,7 +239,7 @@ from pyspark.sql import functions as F
   </div>
 </section>
 <section id="dataflow-graph" class="sec">
-  <div class="eyebrow">01.6 · Graph execution</div>
+  <div class="eyebrow">Graph execution</div>
   <h2>From source files to a dataflow graph</h2>
   <p class="lede">The engine parses every SQL and Python file in your pipeline folder, detects table references, and builds a directed acyclic graph (DAG). File order does not matter. Click any node or run the simulated update below.</p>
   <div class="graph rv">

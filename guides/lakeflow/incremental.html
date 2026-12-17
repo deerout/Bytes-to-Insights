@@ -100,7 +100,7 @@
 <div class="wrap">
 <section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Incremental processing</div><h1>Datasets, flows, Auto CDC, and quality</h1><p class="lede">How updates execute, how streaming tables and materialized views differ, and how to choose the right object from how your input changes.</p></section>
 <section id="pipeline-update-lifecycle" class="sec">
-  <div class="eyebrow">03.1 · Execution</div>
+  <div class="eyebrow">Execution</div>
   <h2>Pipeline update lifecycle</h2>
   <p class="lede">Every run is an <b>update</b>. A normal refresh processes only new data; a <b>full refresh</b> truncates selected streaming tables, clears their checkpoints, and recomputes from scratch.</p>
   <div class="sim rv" id="lifeSim">
@@ -111,7 +111,7 @@
   <div class="callout rv"><b>Protect non-replayable bronze tables:</b> if a source purges old data (Kafka retention, archived files), a full refresh wipes history that cannot be re-read. Set <code>TBLPROPERTIES ('pipelines.reset.allowed' = 'false')</code> on those tables so full refresh skips them.</div>
 </section>
 <section id="dataset-types" class="sec">
-  <div class="eyebrow">03.2 · Objects</div>
+  <div class="eyebrow">Objects</div>
   <h2>Dataset types: streaming tables, materialized views, views</h2>
   <p class="lede">Use the simulator below to see the exact difference when the upstream source receives new appends vs. an in-place update commit.</p>
   <table class="t rv">
@@ -141,7 +141,7 @@
   </div>
 </section>
 <section id="api-catalog" class="sec">
-  <div class="eyebrow">03.3 · API catalog</div>
+  <div class="eyebrow">API catalog</div>
   <h2>Pipeline API reference</h2>
   <p class="lede">SQL and Python (<code>pyspark.pipelines</code>) cover the same core model. Python adds sinks, <code>@dp.replace_flow</code>, <code>@dp.update_flow</code>, and grouped expectation dictionaries.</p>
   <div class="apibar" id="apiBar">
@@ -357,7 +357,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   <p class="sub mt" id="apiEmpty" hidden>No API matches that filter.</p>
 </section>
 <section id="flow-types" class="sec">
-  <div class="eyebrow">03.4 · Flows</div>
+  <div class="eyebrow">Flows</div>
   <h2>The six flow behaviors</h2>
   <p class="lede">A flow defines how incoming rows modify the target dataset or sink.</p>
   <div class="fv">
@@ -370,7 +370,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   </div>
 </section>
 <section id="auto-cdc-deep-dive" class="sec">
-  <div class="eyebrow">03.5 · Auto CDC</div>
+  <div class="eyebrow">Auto CDC</div>
   <h2>Auto CDC simulator: SCD Type 1 vs. Type 2</h2>
   <p class="lede"><code>AUTO CDC</code> orders events by <code>SEQUENCE BY</code> rather than arrival order. Step through below to see what happens when <code>seq 4</code> arrives after <code>seq 5</code>.</p>
   <div class="sim rv" id="cdcSim">
@@ -389,7 +389,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   </div>
 </section>
 <section id="expectations" class="sec">
-  <div class="eyebrow">03.6 · Data quality</div>
+  <div class="eyebrow">Data quality</div>
   <h2>Expectations and the quarantine pattern</h2>
   <p class="lede">Expectations attach row-level checks directly to datasets: <b>WARN</b> keeps and counts bad rows, <b>DROP ROW</b> filters them out, and <b>FAIL UPDATE</b> aborts atomically. Toggle the rules or enable quarantine below to see how each behaves.</p>
   <div class="sim rv" id="xpSim">
@@ -426,12 +426,12 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   <p class="sub mt">Expectations work on streaming tables, materialized views, and temporary views. They are not supported on sinks, <code>AUTO CDC FROM SNAPSHOT</code>, or <code>REPLACE WHERE</code> targets.</p>
 </section>
 <section id="sinks" class="sec">
-  <div class="eyebrow">03.7 · Sinks</div>
+  <div class="eyebrow">Sinks</div>
   <h2>Sinks: writing to external targets</h2>
   <p class="lede">Sinks write to targets the pipeline does not own (Kafka topics, existing Delta tables, JDBC, APIs). Full refreshes re-send data to sinks without cleaning the target, so sink logic must be idempotent. Place expectations on the upstream dataset before the sink.</p>
 </section>
 <section id="mv-incremental-refresh" class="sec">
-  <div class="eyebrow">03.8 · Materialized views</div>
+  <div class="eyebrow">Materialized views</div>
   <h2>How materialized views refresh</h2>
   <p class="lede">On serverless compute, the engine uses a cost model to choose between incremental refresh (patching only changed partitions/rows) and full recompute. Incremental refresh requires Delta sources with row tracking and deletion vectors enabled, plus supported SQL operators.</p>
   <div class="sim rv" id="mvSim">
@@ -444,7 +444,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   </div>
 </section>
 <section id="input-drives-object" class="sec">
-  <div class="eyebrow">03.9 · Design rule</div>
+  <div class="eyebrow">Design rule</div>
   <h2>Choose the object from how the input changes</h2>
   <table class="t rv">
     <thead><tr><th>Between updates, the input…</th><th>Object &amp; flow</th><th>Why</th></tr></thead>
@@ -460,7 +460,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   </table>
 </section>
 <section id="object-wizard" class="sec">
-  <div class="eyebrow">03.10 · Decision assistant</div>
+  <div class="eyebrow">Decision assistant</div>
   <h2>Which object should I use?</h2>
   <div class="wizard rv" id="wizard">
     <div class="wiz-q"><h3>Between two runs, what does your input do?</h3>
@@ -477,7 +477,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
   </div>
 </section>
 <section id="lab-quality" class="sec">
-  <div class="eyebrow">03.11 · Example 3 · hands-on</div>
+  <div class="eyebrow">Example 3 · hands-on</div>
   <h2>Example: expectations and Auto CDC</h2>
   <p class="lede">Extend Example 2 with inline quality constraints and an <code>AUTO CDC INTO</code> customer table.</p>
 <pre class="code" data-lang="sql">-- Part A: Validate orders

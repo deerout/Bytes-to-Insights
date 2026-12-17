@@ -100,7 +100,7 @@
 <div class="wrap">
 <section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Ingestion</div><h1>Ingestion with Lakeflow Connect</h1><p class="lede">How data enters bronze: managed SaaS connectors, query-based cursors, log-based database CDC with gateways, file readers, and Zerobus direct writes.</p></section>
 <section id="ingestion-options" class="sec">
-  <div class="eyebrow">02.1 · Options</div>
+  <div class="eyebrow">Options</div>
   <h2>Managed vs. partner vs. DIY ingestion</h2>
   <p class="lede">Every ingestion path lands raw data in bronze (e.g., <code>dev_bronze.&lt;source&gt;</code>) before silver/gold transformations begin. Choose based on source support and operational ownership.</p>
   <table class="t rv">
@@ -114,7 +114,7 @@
   </table>
 </section>
 <section id="connect-building-blocks" class="sec">
-  <div class="eyebrow">02.2 · Building blocks</div>
+  <div class="eyebrow">Building blocks</div>
   <h2>Connection, connector, ingestion pipeline, gateway</h2>
   <p class="lede">A <b>UC Connection</b> stores credentials securely. A <b>connector</b> reads a specific source. An <b>ingestion pipeline</b> runs on a schedule to land tables in bronze. Standard database CDC adds an always-on <b>ingestion gateway</b> so log entries aren't lost between pipeline runs.</p>
   <div class="hflow c4 rv">
@@ -155,7 +155,7 @@
                 <span class="n">scd_type</span>: SCD_TYPE_2</pre></div></div>
 </section>
 <section id="connector-families" class="sec">
-  <div class="eyebrow">02.3 · Taxonomy</div>
+  <div class="eyebrow">Taxonomy</div>
   <h2>Connector families</h2>
   <p class="lede">Databricks adds new connectors regularly (check <b>Add data</b> in your workspace or the <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/" target="_blank" rel="noopener">Lakeflow Connect docs</a>), but every connector falls into one of these patterns:</p>
   <table class="t rv">
@@ -173,12 +173,12 @@
   </table>
 </section>
 <section id="saas-connectors" class="sec">
-  <div class="eyebrow">02.4 · SaaS</div>
+  <div class="eyebrow">SaaS</div>
   <h2>SaaS connectors</h2>
   <p class="lede">SaaS connectors authenticate via OAuth or service accounts, paginate vendor APIs, respect rate limits, and land one streaming table per selected object. Watch out for objects that do not support incremental modified timestamps (requiring full snapshots per run), API quota sharing with other integrations, and formula fields that update without bumping <code>SystemModstamp</code>.</p>
 </section>
 <section id="query-based-connectors" class="sec">
-  <div class="eyebrow">02.5 · Query-based</div>
+  <div class="eyebrow">Query-based</div>
   <h2>Query-based connectors and the high-water mark</h2>
   <p class="lede">When you cannot enable database CDC, query-based connectors track a monotonically increasing cursor column (the <b>high-water mark</b>) and query <code>WHERE updated_at &gt; :hwm</code>. If a row updates without bumping the cursor, the connector misses it.</p>
   <div class="sim rv" id="hwmSim">
@@ -199,7 +199,7 @@
   <p class="sub mt">For SCD1/SCD2 with a timestamp cursor, each run re-reads a short lookback window below the mark to catch late-committing transactions and reconciles them idempotently.</p>
 </section>
 <section id="database-connectors" class="sec">
-  <div class="eyebrow">02.6 · Database CDC</div>
+  <div class="eyebrow">Database CDC</div>
   <h2>Database CDC and the ingestion gateway</h2>
   <p class="lede">In standard CDC, an always-on <b>gateway</b> (classic compute in your VPC) reads the database change log continuously and writes change files to a Unity Catalog <b>staging volume</b>. The serverless <b>ingestion pipeline</b> wakes up on your schedule to apply them. Stop the gateway longer than the source's log retention and incremental capture breaks.</p>
   <div class="sim rv" id="gwSim">
@@ -230,7 +230,7 @@
   </table>
 </section>
 <section id="file-and-streaming-connectors" class="sec">
-  <div class="eyebrow">02.7 · Files &amp; streams</div>
+  <div class="eyebrow">Files &amp; streams</div>
   <h2>File sources and streaming buses</h2>
   <p class="lede">Managed file connectors pull from SharePoint, Google Drive, or SFTP. If files already land in your cloud storage or a UC volume, use Auto Loader (<code>read_files</code> / <code>cloudFiles</code>) directly inside a pipeline. For Kafka or Event Hubs, use <code>spark.readStream.format("kafka")</code>.</p>
   <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL · Auto Loader</button><button type="button" data-t="py">Python · Kafka</button></div>
@@ -250,7 +250,7 @@
             .selectExpr(<span class="s">"CAST(key AS STRING) AS key"</span>, <span class="s">"CAST(value AS STRING) AS value"</span>, <span class="s">"timestamp"</span>))</pre></div></div>
 </section>
 <section id="zerobus-direct-write" class="sec">
-  <div class="eyebrow">02.8 · Push-based</div>
+  <div class="eyebrow">Push-based</div>
   <h2>Zerobus Ingest: direct push into a table</h2>
   <p class="lede">Other connectors pull from a source. <b>Zerobus Ingest</b> lets application producers (Python, Java, Go, TypeScript, Rust SDKs) push Protobuf-typed records directly into a Unity Catalog Delta table over gRPC, without an intermediate Kafka cluster.</p>
   <div class="hflow c3 rv">
@@ -262,7 +262,7 @@
   </div>
 </section>
 <section id="ingestion-history-modes" class="sec">
-  <div class="eyebrow">02.9 · History modes</div>
+  <div class="eyebrow">History modes</div>
   <h2>SCD Type 1 vs. Type 2 at ingestion</h2>
   <p class="lede">Managed connectors support per-table history modes: <code>SCD_TYPE_1</code> keeps only the latest state per primary key, <code>SCD_TYPE_2</code> tracks every version with <code>__START_AT</code> and <code>__END_AT</code>, and <code>APPEND_ONLY</code> (query-based) inserts without merging.</p>
   <div class="compare rv">
@@ -271,7 +271,7 @@
   </div>
 </section>
 <section id="lab-ingest" class="sec">
-  <div class="eyebrow">02.10 · Example 2 · hands-on</div>
+  <div class="eyebrow">Example 2 · hands-on</div>
   <h2>Example: incremental file ingestion</h2>
   <p class="lede">Create a volume, upload two CSV files (<code>orders_001.csv</code>, <code>orders_002.csv</code>), run the pipeline, then upload <code>orders_003.csv</code> and run it again. Only the third file is read.</p>
 <pre class="code" data-lang="sql">CREATE SCHEMA IF NOT EXISTS dev_bronze.lab;

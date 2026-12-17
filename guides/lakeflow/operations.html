@@ -100,7 +100,7 @@
 <div class="wrap">
 <section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Operations</div><h1>Operating pipelines in production</h1><p class="lede">Orchestration with Lakeflow Jobs, standalone tables, event log triage, Unity Catalog permissions, and safe migration/backfill patterns.</p></section>
 <section id="when-to-orchestrate" class="sec">
-  <div class="eyebrow">04.1 · Orchestration</div>
+  <div class="eyebrow">Orchestration</div>
   <h2>When to wrap a pipeline in a Lakeflow job</h2>
   <p class="lede">A pipeline can run manually, on its own schedule, or in continuous mode. Wrap it in a <b>Lakeflow Job</b> when you need cross-pipeline sequencing, non-pipeline tasks (SQL reconciliation, ML scoring, dbt), event triggers, or conditional branching.</p>
   <div class="dag rv"><div class="dag-row" id="jobDag">
@@ -130,7 +130,7 @@
             file: { path: ../src/sql/reconcile_sales_totals.sql }</pre>
 </section>
 <section id="trigger-types" class="sec">
-  <div class="eyebrow">04.2 · Triggers</div>
+  <div class="eyebrow">Triggers</div>
   <h2>Job trigger types</h2>
   <table class="t rv">
     <thead><tr><th>Trigger</th><th>Fires when</th><th>Best for</th></tr></thead>
@@ -143,12 +143,12 @@
   </table>
 </section>
 <section id="standalone-st-mv" class="sec">
-  <div class="eyebrow">04.3 · Standalone</div>
+  <div class="eyebrow">Standalone</div>
   <h2>Standalone streaming tables and materialized views</h2>
   <p class="lede">Running <code>CREATE OR REFRESH STREAMING TABLE</code> or <code>MATERIALIZED VIEW</code> directly in a SQL warehouse creates a hidden serverless pipeline (type <code>DBSQL</code>) for that single table. Use standalone tables for self-contained report MVs; use a pipeline project when tables form a multi-step graph or use Python flows/sinks.</p>
 </section>
 <section id="pipeline-settings" class="sec">
-  <div class="eyebrow">04.4 · Configuration</div>
+  <div class="eyebrow">Configuration</div>
   <h2>Pipeline settings and runtime</h2>
   <p class="lede">Lakeflow pipelines run on Apache Spark Declarative Pipelines (SDP) and the performance-optimized Databricks Runtime. Serverless is the default and is required for incremental MV refresh.</p>
   <table class="t rv">
@@ -163,7 +163,7 @@
   </table>
 </section>
 <section id="behind-the-scenes" class="sec">
-  <div class="eyebrow">04.5 · Internals</div>
+  <div class="eyebrow">Internals</div>
   <h2>What a pipeline creates behind the scenes</h2>
   <p class="lede">Deploy and run a pipeline to see which objects are published to Unity Catalog, which are hidden, and which are never materialized.</p>
   <div class="sim rv" id="artSim">
@@ -184,7 +184,7 @@
   </div>
 </section>
 <section id="event-log" class="sec">
-  <div class="eyebrow">04.6 · Observability</div>
+  <div class="eyebrow">Observability</div>
   <h2>Event log explorer</h2>
   <p class="lede">Every update writes structured events: state transitions, expectation counts, incremental MV planning decisions, and exceptions. Run an update below and click any row to inspect its JSON payload.</p>
   <div class="sim rv" id="elSim">
@@ -226,7 +226,7 @@ FROM dev_silver.app_events.clickstream_silver_event_log_view
 WHERE level = 'ERROR' ORDER BY timestamp DESC;</pre></div></div>
 </section>
 <section id="access-model" class="sec">
-  <div class="eyebrow">04.7 · Security</div>
+  <div class="eyebrow">Security</div>
   <h2>Access and permissions</h2>
   <p class="lede">Two permission layers control a pipeline: <b>pipeline ACLs</b> (who can view, run, or edit the pipeline) and <b>Unity Catalog grants</b> on the pipeline's <b>run-as identity</b> (which tables it can read and write). Pick a persona below for the exact grants.</p>
   <div class="sim rv" id="aclSim">
@@ -245,7 +245,7 @@ WHERE level = 'ERROR' ORDER BY timestamp DESC;</pre></div></div>
   </div>
 </section>
 <section id="migrate-and-backfill" class="sec">
-  <div class="eyebrow">04.8 · Migration &amp; backfill</div>
+  <div class="eyebrow">Migration &amp; backfill</div>
   <h2>Move, rename, or redesign without losing history</h2>
   <p class="lede">A streaming table's rows live in Unity Catalog, while its checkpoint offsets are internal to the pipeline. If your source has already purged old events, either move the table to another pipeline via <code>pipelines.pipelineId</code>, or seed the new table once (<code>INSERT INTO ONCE</code>) and start the live flow at the exact <code>endOffset</code> from the old event log.</p>
   <div class="sim rv" id="cutSim">
@@ -301,7 +301,7 @@ dp.create_streaming_table(name=TARGET, table_properties={<span class="s">"pipeli
 <span class="c">-- 3. Add definition to destination pipeline (remove ONCE backfill flows first)</span></pre></div></div>
 </section>
 <section id="lab-operate" class="sec">
-  <div class="eyebrow">04.9 · Example 4 · hands-on</div>
+  <div class="eyebrow">Example 4 · hands-on</div>
   <h2>Example: schedule, monitor, and grant access</h2>
   <p class="lede">Wrap <code>events_pipeline_dev</code> in a Lakeflow Job (daily schedule or file-arrival trigger), query its event log, and grant analysts read-only access to gold.</p>
 <pre class="code" data-lang="sql">-- 1. Inspect the last update in the event log view
