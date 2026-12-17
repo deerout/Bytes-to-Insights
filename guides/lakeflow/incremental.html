@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incremental processing — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Incremental processing</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Incremental processing</div><h1>Datasets, flows, Auto CDC, and quality</h1><p class="lede">How updates execute, how streaming tables and materialized views differ, and how to choose the right object from how your input changes.</p></section>
+<section id="pipeline-update-lifecycle" class="sec">
+  <div class="eyebrow">03.1 · Execution</div>
+  <h2>Pipeline update lifecycle</h2>
+  <p class="lede">Every run is an <b>update</b>. A normal refresh processes only new data; a <b>full refresh</b> truncates selected streaming tables, clears their checkpoints, and recomputes from scratch.</p>
+  <div class="sim rv" id="lifeSim">
+    <div class="sim-head"><h4>Update lifecycle (auto-plays)</h4><span class="sub"><label><input type="checkbox" id="lifeFull"> simulate full refresh</label></span></div>
+    <div class="life" id="lifeStates"></div>
+    <div class="life-desc" id="lifeDesc"></div>
+  </div>
+  <div class="callout rv"><b>Protect non-replayable bronze tables:</b> if a source purges old data (Kafka retention, archived files), a full refresh wipes history that cannot be re-read. Set <code>TBLPROPERTIES ('pipelines.reset.allowed' = 'false')</code> on those tables so full refresh skips them.</div>
+</section>
+<section id="dataset-types" class="sec">
+  <div class="eyebrow">03.2 · Objects</div>
+  <h2>Dataset types: streaming tables, materialized views, views</h2>
+  <p class="lede">Use the simulator below to see the exact difference when the upstream source receives new appends vs. an in-place update commit.</p>
+  <table class="t rv">
+    <thead><tr><th>Type</th><th>Stored?</th><th>Reads input as</th><th>Published to UC?</th><th>Common use</th></tr></thead>
+    <tbody>
+      <tr><td>Streaming table (ST)</td><td>Yes (Delta)</td><td>Stream (new rows since checkpoint)</td><td>Yes</td><td>Bronze ingestion, silver append/CDC, SCD2 dimensions</td></tr>
+      <tr><td>Materialized view (MV)</td><td>Yes (Delta)</td><td>Batch (always equals query result)</td><td>Yes</td><td>Gold aggregations, joins to changing dimensions</td></tr>
+      <tr><td>Temporary view</td><td>No</td><td>Either</td><td>No</td><td>Shared cleanup or CDC pre-processing</td></tr>
+      <tr><td>Persistent view (SQL)</td><td>No</td><td>Batch</td><td>Yes</td><td>Lightweight logical layer without storage</td></tr>
+      <tr><td>Private ST / MV</td><td>Yes</td><td>As ST / MV</td><td>No (pipeline-only)</td><td>Expensive intermediate tables hidden from consumers</td></tr>
+    </tbody>
+  </table>
+  <div class="sim rv" id="rdSim">
+    <div class="sim-head"><h4>Interactive: streaming table vs. materialized view on the same source</h4><span class="sub"><label><input type="checkbox" id="rdSkip"> ST option skipChangeCommits</label></span></div>
+    <div class="sim-ctl">
+      <button class="btn" type="button" data-r="add">+ Append 3 rows</button>
+      <button class="btn" type="button" data-r="chg">&#9998; Update an old row</button>
+      <button class="btn pri" type="button" data-r="go">&#9654; Refresh both</button>
+      <button class="btn" type="button" data-r="reset">&#8635; Reset</button>
+    </div>
+    <div class="sim-body">
+      <div class="rlane"><div class="ln">Source table<small>amber = appended, red = updated</small></div><div class="cells" id="rdSrc"></div><div class="meta" id="rdSrcM"></div></div>
+      <div class="rlane" id="rdStLane"><div class="ln">Streaming table<small>reads after checkpoint</small></div><div class="cells" id="rdSt"></div><div class="meta" id="rdCk"></div></div>
+      <div class="rlane"><div class="ln">Materialized view<small>reflects all rows</small></div><div class="cells" id="rdMv"></div><div class="meta" id="rdMvM"></div></div>
+    </div>
+    <div class="sim-log" id="rdLog"></div>
+  </div>
+</section>
+<section id="api-catalog" class="sec">
+  <div class="eyebrow">03.3 · API catalog</div>
+  <h2>Pipeline API reference</h2>
+  <p class="lede">SQL and Python (<code>pyspark.pipelines</code>) cover the same core model. Python adds sinks, <code>@dp.replace_flow</code>, <code>@dp.update_flow</code>, and grouped expectation dictionaries.</p>
+  <div class="apibar" id="apiBar">
+    <button class="chip on" type="button" data-c="all">All</button>
+    <button class="chip" type="button" data-c="ds">Datasets</button>
+    <button class="chip" type="button" data-c="fl">Flows</button>
+    <button class="chip" type="button" data-c="cdc">Auto CDC</button>
+    <button class="chip" type="button" data-c="sk">Sinks</button>
+    <button class="chip" type="button" data-c="dq">Quality</button>
+    <button class="chip" type="button" data-c="ut">Readers &amp; utils</button>
+    <button class="chip" type="button" data-c="sa">Standalone</button>
+    <input class="apisearch" id="apiSearch" type="search" placeholder="Filter APIs, e.g. scd, kafka, replace…">
+    <span class="apicount" id="apiCount"></span>
+  </div>
+
+  <div class="api" data-c="ds"><div class="api-h"><span class="nm">CREATE OR REFRESH STREAMING TABLE · @dp.table</span><span class="cat ds">Dataset</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Defines a streaming table and its default append flow. Processes each new input row once.</div><div><h4>Use when</h4>Input is append-only (files, Kafka, append-only bronze tables).</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_silver.app_events.click_event
+  CLUSTER BY (product_id, event_ts)
+AS SELECT ProductId AS product_id, CAST(EventTime AS TIMESTAMP) AS event_ts, CAST(Quantity AS DECIMAL(12,3)) AS item_qty
+FROM STREAM(dev_bronze.app_events.ClickEvent);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">from pyspark import pipelines as dp
+from pyspark.sql import functions as F
+
+@dp.table(name="dev_silver.app_events.click_event", cluster_by=["product_id", "event_ts"])
+def click_event():
+    return (spark.readStream.table("dev_bronze.app_events.ClickEvent")
+            .select(F.col("ProductId").alias("product_id"),
+                    F.col("EventTime").cast("timestamp").alias("event_ts"),
+                    F.col("Quantity").cast("decimal(12,3)").alias("item_qty")))</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="ds"><div class="api-h"><span class="nm">CREATE OR REFRESH MATERIALIZED VIEW · @dp.materialized_view</span><span class="cat ds">Dataset</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>A stored Delta table matching a batch query, refreshed incrementally on serverless where supported.</div><div><h4>Use when</h4>Aggregations, joins to changing dimensions, or logic changes that must apply to all history.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity AS
+SELECT product_id, CAST(event_ts AS DATE) AS event_dt, SUM(item_qty) AS item_qty, COUNT(*) AS event_count_num
+FROM dev_silver.app_events.click_event
+GROUP BY ALL;</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">@dp.materialized_view(name="dev_gold.product_insight.daily_product_activity")
+def daily_product_activity():
+    return (spark.read.table("dev_silver.app_events.click_event")
+            .groupBy("product_id", F.to_date("event_ts").alias("event_dt"))
+            .agg(F.sum("item_qty").alias("item_qty"), F.count("*").alias("event_count_num")))</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="ds"><div class="api-h"><span class="nm">CREATE TEMPORARY VIEW · @dp.temporary_view</span><span class="cat ds">Dataset</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Pipeline-scoped named query; not materialized to storage.</div><div><h4>Use when</h4>Sharing cleanup logic across datasets or reshaping a CDC stream before <code>AUTO CDC</code>.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE TEMPORARY VIEW customer_change_clean AS
+SELECT CAST(CustomerId AS BIGINT) AS customer_account_id, lower(trim(Email)) AS email_address_desc,
+       Operation AS operation_cd, CommitTs AS commit_ts
+FROM STREAM(dev_bronze.crm_cdc.CustomerChange);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">@dp.temporary_view()
+def customer_change_clean():
+    return (spark.readStream.table("dev_bronze.crm_cdc.CustomerChange")
+            .selectExpr("CAST(CustomerId AS BIGINT) AS customer_account_id",
+                        "lower(trim(Email)) AS email_address_desc",
+                        "Operation AS operation_cd", "CommitTs AS commit_ts"))</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="ds fl"><div class="api-h"><span class="nm">CREATE STREAMING TABLE (target only) · dp.create_streaming_table()</span><span class="cat ds">Dataset</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Declares a streaming table without a query so explicit flows can write to it.</div><div><h4>Use when</h4>Target of <code>AUTO CDC</code>, multiple <code>append_flow</code>s (fan-in), or <code>replace_flow</code>.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_silver.crm.customer_account;</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">dp.create_streaming_table(name="dev_silver.crm.customer_account", cluster_by=["customer_account_id"])</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="ds"><div class="api-h"><span class="nm">PRIVATE · private=True</span><span class="cat ds">Dataset</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Stored ST/MV hidden from Unity Catalog; readable only inside the same pipeline.</div><div><h4>Use when</h4>Materializing expensive intermediate joins without exposing them to consumers.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH PRIVATE MATERIALIZED VIEW wip_product_category_match AS
+SELECT r.product_id, p.category_id, r.event_dt, r.item_qty
+FROM daily_product_activity r JOIN dev_silver.catalog.product_category p USING (product_id);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">@dp.materialized_view(name="wip_product_category_match", private=True)
+def wip_product_category_match():
+    return spark.read.table("daily_product_activity").join(spark.read.table("dev_silver.catalog.product_category"), "product_id")</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="fl"><div class="api-h"><span class="nm">CREATE FLOW … INSERT INTO · @dp.append_flow</span><span class="cat fl">Flow</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Explicit append flow into a streaming table or sink.</div><div><h4>Use when</h4>Fan-in from multiple regional/topic sources into one table; add <code>ONCE</code> / <code>once=True</code> for one-time backfills.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_silver.commerce.order_event;
+
+CREATE FLOW order_event_east AS
+INSERT INTO dev_silver.commerce.order_event BY NAME
+SELECT *, 'EAST' AS region_cd FROM STREAM(dev_bronze.orders_east.OrderEvent);
+
+CREATE FLOW order_event_history_backfill AS
+INSERT INTO ONCE dev_silver.commerce.order_event BY NAME
+SELECT *, 'EAST' AS region_cd FROM dev_bronze.orders_archive.OrderEventHistory;</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">dp.create_streaming_table("dev_silver.commerce.order_event")
+
+@dp.append_flow(target="dev_silver.commerce.order_event", name="order_event_east")
+def order_event_east():
+    return spark.readStream.table("dev_bronze.orders_east.OrderEvent").withColumn("region_cd", F.lit("EAST"))
+
+@dp.append_flow(target="dev_silver.commerce.order_event", name="order_event_history_backfill", once=True)
+def order_event_history_backfill():
+    return spark.read.table("dev_bronze.orders_archive.OrderEventHistory").withColumn("region_cd", F.lit("EAST"))</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="fl"><div class="api-h"><span class="nm">FLOW REPLACE WHERE · @dp.table(replace_where=…)</span><span class="cat fl">Flow</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Deletes target rows matching a predicate and re-inserts the query result for that slice.</div><div><h4>Use when</h4>Late-arriving data in a known lookback window (e.g., last 7 days) without touching older partitions.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_gold.sales.fact_order_line
+FLOW REPLACE WHERE order_dt &gt;= date_add(current_date(), -7) BY NAME
+SELECT l.order_line_id, l.order_dt, l.line_amt, r.product_id, r.product_name_desc
+FROM dev_silver.sales.order_line l JOIN dev_silver.catalog.product r USING (product_id);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">@dp.table(name="dev_gold.sales.fact_order_line",
+          replace_where=F.col("order_dt") &gt;= F.date_sub(F.current_date(), 7))
+def fact_order_line():
+    return spark.read.table("dev_silver.sales.order_line").join(spark.read.table("dev_silver.catalog.product"), "product_id")</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="fl"><div class="api-h"><span class="nm">@dp.replace_flow (REPLACE USING)</span><span class="badge" style="background:var(--panel);color:var(--mute)">Python</span><span class="cat fl">Flow</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Replaces target rows matching <code>replace_using</code> keys, keeping the latest by <code>sequence_by</code>.</div><div><h4>Use when</h4>Source sends partial snapshots / full current rows without insert/update/delete operation codes.</div></div>
+<pre class="code" data-lang="python">dp.create_streaming_table("dev_silver.inventory.stock_level_current")
+
+@dp.replace_flow(target="dev_silver.inventory.stock_level_current", replace_using=["sku_id"], sequence_by="changed_ts")
+def stock_level_current():
+    return spark.readStream.table("dev_silver.inventory.stock_level_extract")</pre>
+  </div></div>
+
+  <div class="api" data-c="cdc fl"><div class="api-h"><span class="nm">AUTO CDC INTO · dp.create_auto_cdc_flow()</span><span class="cat cdc">Auto CDC</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Applies ordered change events (I/U/D) by key into SCD Type 1, Type 2, or bitemporal tables.</div><div><h4>Use when</h4>Ingesting CDC feeds or Delta Change Data Feed into current-state or history tables.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_gold.customer_account.dim_customer;
+
+CREATE FLOW dim_customer_cdc AS AUTO CDC INTO dev_gold.customer_account.dim_customer
+FROM STREAM(customer_change_clean)
+KEYS (customer_account_id)
+APPLY AS DELETE WHEN operation_cd = 'D'
+SEQUENCE BY commit_ts
+COLUMNS * EXCEPT (operation_cd)
+STORED AS SCD TYPE 2
+TRACK HISTORY ON (shipping_address_desc, loyalty_tier_cd);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">dp.create_streaming_table("dev_gold.customer_account.dim_customer")
+
+dp.create_auto_cdc_flow(
+    target="dev_gold.customer_account.dim_customer",
+    source="customer_change_clean",
+    keys=["customer_account_id"],
+    sequence_by="commit_ts",
+    apply_as_deletes="operation_cd = 'D'",
+    except_column_list=["operation_cd"],
+    stored_as_scd_type=2,
+    track_history_column_list=["shipping_address_desc", "loyalty_tier_cd"])</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="cdc fl"><div class="api-h"><span class="nm">AUTO CDC … FROM SNAPSHOT · dp.create_auto_cdc_from_snapshot_flow()</span><span class="cat cdc">Auto CDC</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Diffs consecutive full snapshots to derive inserts, updates, and deletes automatically.</div><div><h4>Use when</h4>Source provides full periodic extracts with no change feed.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_silver.catalog.product_catalog;
+
+CREATE FLOW product_catalog_snapshot AS
+AUTO CDC INTO dev_silver.catalog.product_catalog
+FROM SNAPSHOT (SELECT * FROM dev_bronze.catalog_service.ProductCatalog)
+KEYS (product_id) STORED AS SCD TYPE 2;</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">dp.create_streaming_table("dev_silver.catalog.product_catalog")
+dp.create_auto_cdc_from_snapshot_flow(
+    target="dev_silver.catalog.product_catalog",
+    source="dev_bronze.catalog_service.ProductCatalog",
+    keys=["product_id"], stored_as_scd_type=2)</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="sk"><div class="api-h"><span class="nm">dp.create_sink · @dp.foreach_batch_sink · @dp.foreach_sink</span><span class="badge" style="background:var(--panel);color:var(--mute)">Python</span><span class="cat sk">Sink</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Writes streams to targets the pipeline does not own: external Delta tables, Kafka topics, or custom batch/row handlers.</div><div><h4>Use when</h4>Publishing events to Kafka, merging into shared tables, or calling external APIs. Make handlers idempotent.</div></div>
+<pre class="code" data-lang="python">dp.create_sink("high_value_order_sink", "kafka", {
+    "kafka.bootstrap.servers": spark.conf.get("kafka_brokers"),
+    "topic": "high-value-order",
+    "databricks.serviceCredential": "kafka_service_credential"})
+
+@dp.append_flow(target="high_value_order_sink")
+def high_value_order():
+    return (spark.readStream.table("dev_silver.commerce.order_event")
+            .where("order_total_amt &gt; 5000")
+            .select(F.col("order_id").cast("string").alias("key"), F.to_json(F.struct("*")).alias("value")))</pre>
+  </div></div>
+
+  <div class="api" data-c="dq"><div class="api-h"><span class="nm">EXPECT · @dp.expect / expect_or_drop / expect_or_fail</span><span class="cat dq">Quality</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Declarative row-level data quality constraints with warn, drop, or fail actions.</div><div><h4>Use when</h4>Enforcing schema/business rules inline and logging pass/fail metrics automatically.</div></div>
+    <div class="tabs"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL</button><button type="button" data-t="py">Python</button></div>
+<div class="pane" data-p="sql"><pre class="code" data-lang="sql">CREATE OR REFRESH STREAMING TABLE dev_silver.app_events.click_event (
+  CONSTRAINT event_ts_present EXPECT (event_ts IS NOT NULL),
+  CONSTRAINT quantity_not_negative EXPECT (item_qty &gt;= 0) ON VIOLATION DROP ROW
+) AS SELECT ... FROM STREAM(dev_bronze.app_events.ClickEvent);</pre></div>
+<div class="pane" data-p="py" hidden><pre class="code" data-lang="python">@dp.table(name="dev_silver.app_events.click_event")
+@dp.expect("event_ts_present", "event_ts IS NOT NULL")
+@dp.expect_or_drop("quantity_not_negative", "item_qty &gt;= 0")
+def click_event(): ...</pre></div></div>
+  </div></div>
+
+  <div class="api" data-c="ut"><div class="api-h"><span class="nm">STREAM() · skipChangeCommits · readChangeFeed · ${key}</span><span class="cat ut">Utility</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Stream options for non-append sources, plus environment parameterization via pipeline config.</div><div><h4>Use when</h4>Handling upstream updates/deletes or parameterizing catalogs across DEV/QA/PRD.</div></div>
+<pre class="code" data-lang="python">env = spark.conf.get("env")
+# Ignore upstream updates/deletes (inserts only):
+spark.readStream.option("skipChangeCommits", "true").table(f"{env}_bronze.ecommerce.SalesOrder")
+# Read Delta Change Data Feed for Auto CDC:
+spark.readStream.option("readChangeFeed", "true").table(f"{env}_bronze.ecommerce.SalesOrder")</pre>
+  </div></div>
+
+  <div class="api" data-c="sa"><div class="api-h"><span class="nm">SCHEDULE · TRIGGER ON UPDATE · REFRESH</span><span class="badge" style="background:var(--panel);color:var(--mute)">SQL</span><span class="cat sa">Standalone</span></div><div class="api-b">
+    <div class="ww"><div><h4>What it is</h4>Refresh policy attached directly to a standalone ST or MV created in a SQL warehouse.</div><div><h4>Use when</h4>A single self-contained table does not need a multi-table pipeline project.</div></div>
+<pre class="code" data-lang="sql">CREATE OR REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity
+  TRIGGER ON UPDATE AT MOST EVERY INTERVAL 15 MINUTES
+AS SELECT product_id, CAST(event_ts AS DATE) AS event_dt, SUM(item_qty) AS item_qty
+FROM dev_silver.app_events.click_event GROUP BY ALL;
+
+REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
+  </div></div>
+  <p class="sub mt" id="apiEmpty" hidden>No API matches that filter.</p>
+</section>
+<section id="flow-types" class="sec">
+  <div class="eyebrow">03.4 · Flows</div>
+  <h2>The six flow behaviors</h2>
+  <p class="lede">A flow defines how incoming rows modify the target dataset or sink.</p>
+  <div class="fv">
+    <div class="fvc z rv"><h4>Append</h4><p>New rows added; existing rows untouched.</p><div class="stage app"><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div></div><p class="mt"><span class="tag">STREAMING TABLE</span><span class="tag">append_flow</span></p></div>
+    <div class="fvc z rv"><h4>Auto CDC</h4><p>Rows upserted or deleted by key in sequence order.</p><div class="stage cdcv"><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div></div><p class="mt"><span class="tag">AUTO CDC INTO</span><span class="tag">SCD1 / SCD2</span></p></div>
+    <div class="fvc z rv"><h4>REPLACE WHERE</h4><p>Matching window deleted and recomputed; older rows stay.</p><div class="stage rwv"><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb inwin"></div><div class="rowb inwin"></div><div class="win"></div></div><p class="mt"><span class="tag">FLOW REPLACE WHERE</span></p></div>
+    <div class="fvc z rv"><h4>REPLACE USING</h4><p>Incoming rows replace matching keys.</p><div class="stage ruv"><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div><div class="rowb"></div></div><p class="mt"><span class="tag">@dp.replace_flow</span></p></div>
+    <div class="fvc z rv"><h4>ONCE (backfill)</h4><p>Archive loaded once (amber); live rows append (blue).</p><div class="stage oncev"><div class="rowb"></div><div class="rowb"></div><div class="rowb live"></div><div class="rowb live" style="animation-delay:1.2s"></div><div class="rowb live" style="animation-delay:2.4s"></div></div><p class="mt"><span class="tag">INSERT INTO ONCE</span></p></div>
+    <div class="fvc z rv"><h4>Update (to a sink)</h4><p>Running aggregates; only changed totals emitted.</p><div class="stage updv"><div class="bar2"><span></span><span></span><span></span><span></span></div></div><p class="mt"><span class="tag">@dp.update_flow</span><span class="tag">sinks only</span></p></div>
+  </div>
+</section>
+<section id="auto-cdc-deep-dive" class="sec">
+  <div class="eyebrow">03.5 · Auto CDC</div>
+  <h2>Auto CDC simulator: SCD Type 1 vs. Type 2</h2>
+  <p class="lede"><code>AUTO CDC</code> orders events by <code>SEQUENCE BY</code> rather than arrival order. Step through below to see what happens when <code>seq 4</code> arrives after <code>seq 5</code>.</p>
+  <div class="sim rv" id="cdcSim">
+    <div class="sim-head"><h4>KEYS (customer_id) · SEQUENCE BY seq · APPLY AS DELETE WHEN op = 'D'</h4><span class="sub" id="cdcStep">0 / 6 events</span></div>
+    <div class="sim-ctl">
+      <button class="btn pri" type="button" id="cdcNext">&#9654; Apply next event</button>
+      <button class="btn" type="button" id="cdcAuto">&#9654;&#9654; Auto-play</button>
+      <button class="btn" type="button" id="cdcReset">&#8635; Reset</button>
+    </div>
+    <div class="sim-body c3">
+      <div><div class="lbl"><span>Arrival order</span><span>seq = business order</span></div><div class="evq" id="cdcQ"></div></div>
+      <div><div class="lbl"><span>STORED AS SCD TYPE 1</span></div><table class="mini" id="cdcT1"></table></div>
+      <div><div class="lbl"><span>STORED AS SCD TYPE 2</span></div><table class="mini" id="cdcT2"></table></div>
+    </div>
+    <div class="sim-log" id="cdcLog">Press <b>Apply next event</b>.</div>
+  </div>
+</section>
+<section id="expectations" class="sec">
+  <div class="eyebrow">03.6 · Data quality</div>
+  <h2>Expectations and the quarantine pattern</h2>
+  <p class="lede">Expectations attach row-level checks directly to datasets: <b>WARN</b> keeps and counts bad rows, <b>DROP ROW</b> filters them out, and <b>FAIL UPDATE</b> aborts atomically. Toggle the rules or enable quarantine below to see how each behaves.</p>
+  <div class="sim rv" id="xpSim">
+    <div class="sim-head"><h4>Eight incoming orders into <code>order_clean</code>, two rules</h4><span class="sub"><label><input type="checkbox" id="xpQ"> use the quarantine pattern instead</label></span></div>
+    <div class="xp-rules" id="xpRules">
+      <div class="xp-rule"><span class="nm">valid_amount</span><code>order_total_amt &gt;= 0</code><span class="xp-acts" data-rule="amt"><button class="chip on" type="button" data-a="warn">WARN</button><button class="chip" type="button" data-a="drop">DROP ROW</button><button class="chip" type="button" data-a="fail">FAIL UPDATE</button></span></div>
+      <div class="xp-rule"><span class="nm">has_customer</span><code>customer_id IS NOT NULL</code><span class="xp-acts" data-rule="cust"><button class="chip on" type="button" data-a="warn">WARN</button><button class="chip" type="button" data-a="drop">DROP ROW</button><button class="chip" type="button" data-a="fail">FAIL UPDATE</button></span></div>
+    </div>
+    <div class="sim-body"><div class="g2">
+      <div><div class="lbl"><span>Incoming rows</span><span>red = breaks a rule</span></div><table class="mini" id="xpIn"></table></div>
+      <div><div id="xpStatus" class="xp-status ok">Ready</div><table class="mini" id="xpOut"></table><div class="xp-met" id="xpMet"></div></div>
+    </div></div>
+    <div class="sim-log" id="xpLog">Change an action or tick the quarantine box; the update re-runs automatically.</div>
+  </div>
+  <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="q">Quarantine pattern (SQL)</button><button type="button" data-t="tl">Whole-table reconciliation</button></div>
+  <div class="pane" data-p="q">
+<pre class="code" data-lang="sql"><span class="k">CREATE OR REFRESH PRIVATE STREAMING TABLE</span> order_quarantine (
+  <span class="k">CONSTRAINT</span> valid_amount <span class="k">EXPECT</span> (order_total_amt &gt;= 0),
+  <span class="k">CONSTRAINT</span> has_customer <span class="k">EXPECT</span> (customer_id <span class="k">IS NOT NULL</span>)
+)
+<span class="k">AS SELECT</span> *, <span class="k">NOT</span> (order_total_amt &gt;= 0 <span class="k">AND</span> customer_id <span class="k">IS NOT NULL</span>) <span class="k">AS</span> is_quarantined
+<span class="k">FROM STREAM</span>(dev_bronze.ecommerce.SalesOrder);
+
+<span class="k">CREATE TEMPORARY VIEW</span> order_valid   <span class="k">AS SELECT</span> * <span class="k">FROM</span> order_quarantine <span class="k">WHERE NOT</span> is_quarantined;
+<span class="k">CREATE OR REFRESH MATERIALIZED VIEW</span> dev_silver.commerce.order_rejected
+<span class="k">AS SELECT</span> * <span class="k">FROM</span> order_quarantine <span class="k">WHERE</span> is_quarantined;</pre></div>
+  <div class="pane" data-p="tl" hidden>
+<pre class="code" data-lang="sql"><span class="k">CREATE OR REFRESH PRIVATE MATERIALIZED VIEW</span> order_count_check (
+  <span class="k">CONSTRAINT</span> no_rows_lost <span class="k">EXPECT</span> (source_count = clean_count) <span class="k">ON VIOLATION FAIL UPDATE</span>
+)
+<span class="k">AS SELECT</span> * <span class="k">FROM</span>
+  (<span class="k">SELECT</span> <span class="n">count</span>(*) <span class="k">AS</span> source_count <span class="k">FROM</span> dev_bronze.ecommerce.SalesOrder),
+  (<span class="k">SELECT</span> <span class="n">count</span>(*) <span class="k">AS</span> clean_count  <span class="k">FROM</span> dev_silver.commerce.order_clean);</pre></div></div>
+  <p class="sub mt">Expectations work on streaming tables, materialized views, and temporary views—not on sinks, <code>AUTO CDC FROM SNAPSHOT</code>, or <code>REPLACE WHERE</code> targets.</p>
+</section>
+<section id="sinks" class="sec">
+  <div class="eyebrow">03.7 · Sinks</div>
+  <h2>Sinks: writing to external targets</h2>
+  <p class="lede">Sinks write to targets the pipeline does not own (Kafka topics, existing Delta tables, JDBC, APIs). Full refreshes re-send data to sinks without cleaning the target, so sink logic must be idempotent. Place expectations on the upstream dataset before the sink.</p>
+</section>
+<section id="mv-incremental-refresh" class="sec">
+  <div class="eyebrow">03.8 · Materialized views</div>
+  <h2>How materialized views refresh</h2>
+  <p class="lede">On serverless compute, the engine uses a cost model to choose between incremental refresh (patching only changed partitions/rows) and full recompute. Incremental refresh requires Delta sources with row tracking and deletion vectors enabled, plus supported SQL operators.</p>
+  <div class="sim rv" id="mvSim">
+    <div class="sim-head"><h4>Refresh strategy comparison</h4><button class="btn" type="button" id="mvGo">&#9654; Refresh</button></div>
+    <div class="sim-body c2">
+      <div><div class="lbl"><span>Full recompute</span><span id="mvFullT">scan 100%</span></div><div style="height:16px;background:var(--panel-alt);border-radius:8px;overflow:hidden"><div id="mvFull" style="height:100%;width:0;background:var(--acc);transition:width 3s linear"></div></div></div>
+      <div><div class="lbl"><span>Incremental refresh</span><span id="mvIncT">scan ~3%</span></div><div style="height:16px;background:var(--panel-alt);border-radius:8px;overflow:hidden"><div id="mvInc" style="height:100%;width:0;background:var(--green);transition:width .4s linear"></div></div></div>
+    </div>
+    <div class="sim-log" id="mvLog">Check <code>planning_information</code> in the event log to see which strategy ran and why.</div>
+  </div>
+</section>
+<section id="input-drives-object" class="sec">
+  <div class="eyebrow">03.9 · Design rule</div>
+  <h2>Choose the object from how the input changes</h2>
+  <table class="t rv">
+    <thead><tr><th>Between updates, the input…</th><th>Object &amp; flow</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>only gains new rows (files, Kafka, append tables)</td><td><b>Streaming table</b> (append)</td><td>Each row processed once; cheapest incremental work</td></tr>
+      <tr><td>sends insert / update / delete events</td><td><b>Streaming table + AUTO CDC</b></td><td>Incremental change stream even though output updates in place</td></tr>
+      <tr><td>is a full extract each time</td><td><b>Streaming table + AUTO CDC FROM SNAPSHOT</b></td><td>Engine diffs consecutive snapshots</td></tr>
+      <tr><td>re-sends full current rows per key</td><td><b>Streaming table + REPLACE USING</b></td><td>Latest row per key without operation codes</td></tr>
+      <tr><td>receives late data in a known window</td><td><b>Streaming table + REPLACE WHERE</b></td><td>Rebuilds only the matching window</td></tr>
+      <tr><td>is any table, and the answer depends on all history</td><td><b>Materialized view</b></td><td>Always matches query; refreshed incrementally where possible</td></tr>
+      <tr><td>goes to an external system you don't own</td><td><b>Sink</b></td><td>Pipeline sends data without managing the target</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="object-wizard" class="sec">
+  <div class="eyebrow">03.10 · Decision assistant</div>
+  <h2>Which object should I use?</h2>
+  <div class="wizard rv" id="wizard">
+    <div class="wiz-q"><h3>Between two runs, what does your input do?</h3>
+      <div class="wiz-opts">
+        <button class="wiz-opt" type="button" data-o="append">Only new rows arrive</button>
+        <button class="wiz-opt" type="button" data-o="cdc">Change events (I/U/D) arrive</button>
+        <button class="wiz-opt" type="button" data-o="snapshot">Full extract each time</button>
+        <button class="wiz-opt" type="button" data-o="latest">Full rows per key, no op code</button>
+        <button class="wiz-opt" type="button" data-o="window">Late data in a known window</button>
+        <button class="wiz-opt" type="button" data-o="history">Result depends on all history</button>
+        <button class="wiz-opt" type="button" data-o="external">Target owned by someone else</button>
+      </div></div>
+    <div class="wiz-result" id="wizResult"><div class="wr-pill" id="wrPill"></div><h3 id="wrTitle"></h3><p id="wrBody"></p><p class="sub" id="wrApi"></p></div>
+  </div>
+</section>
+<section id="lab-quality" class="sec">
+  <div class="eyebrow">03.11 · Example 3 · hands-on</div>
+  <h2>Example: expectations and Auto CDC</h2>
+  <p class="lede">Extend Example 2 with inline quality constraints and an <code>AUTO CDC INTO</code> customer table.</p>
+<pre class="code" data-lang="sql">-- Part A: Validate orders
+CREATE OR REFRESH MATERIALIZED VIEW dev_silver.lab.orders_validated (
+  CONSTRAINT expect_amount_positive EXPECT (amount &gt; 0) ON VIOLATION DROP ROW,
+  CONSTRAINT expect_status_known   EXPECT (status IN ('NEW', 'SHIPPED', 'CANCELLED'))
+) AS
+SELECT * FROM dev_bronze.lab.orders;
+
+-- Part B: Current customer state from a change feed
+CREATE OR REFRESH STREAMING TABLE dev_bronze.lab.customer_changes AS
+SELECT * FROM STREAM read_files('/Volumes/dev_bronze/lab/customer_changes/', format =&gt; 'csv');
+
+CREATE OR REFRESH STREAMING TABLE dev_silver.lab.customer_current;
+
+CREATE FLOW customer_current_cdc
+AS AUTO CDC INTO dev_silver.lab.customer_current
+FROM STREAM(dev_bronze.lab.customer_changes)
+KEYS (customer_id)
+SEQUENCE BY seq
+APPLY AS DELETE WHEN op = 'D';</pre>
+</section>
+<div class="pager"><a href="ingestion.html"><span>Previous</span><b>&larr; Ingestion</b></a><a class="next-p" href="operations.html"><span>Next</span><b>Operating pipelines &rarr;</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>

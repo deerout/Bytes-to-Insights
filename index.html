@@ -2,11 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=guides/bytes-to-insight/">
-<title>Unstructured and Specialized Files on Databricks</title>
-<script>window.location.replace("guides/bytes-to-insight/");</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Databricks Engineering Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/theme.css">
+<style>
+  .hub{max-width:980px;margin:0 auto;padding:42px 28px 96px}
+  .hub-hero{padding:10px 0 24px}
+  .hub-hero h1{font-size:36px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 10px}
+  .hub-hero p{margin:0;color:var(--ink2);font-size:15.5px;max-width:660px}
+  .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}
+  .gcard{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);color:var(--ink);text-decoration:none;transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease)}
+  .gcard:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:var(--shadow-lg)}
+  .gcard-img{height:200px;border-bottom:1px solid var(--rule);background:var(--panel-alt);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .gcard-img img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+  .gcard-img svg{width:100%;height:100%;display:block;color:var(--ink)}
+  .gcard-img .ln{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .gcard-img .thin{stroke-width:1.4}
+  .gcard-img .skt{font-family:'Caveat','Segoe Print',cursive;fill:currentColor}
+  .gcard-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .gcard h2{font-size:19.5px;line-height:1.3;margin:0 0 8px;color:var(--ink)}
+  .gcard p{margin:0;color:var(--ink2);font-size:14px;line-height:1.6}
+  .gcard-foot{margin-top:auto;padding-top:16px;font:600 13.5px var(--sans);color:var(--blue);display:flex;align-items:center;gap:6px}
+  .gcard-foot .arr{transition:transform .18s var(--ease)}
+  .gcard:hover .gcard-foot .arr{transform:translateX(4px)}
+  @media(max-width:780px){.hub-grid{grid-template-columns:1fr}.hub-hero h1{font-size:30px}}
+</style>
 </head>
 <body>
-<p>Redirecting to <a href="guides/bytes-to-insight/">Unstructured and Specialized Files on Databricks</a>…</p>
+
+<header class="top">
+  <div class="t"><a href="index.html">Databricks Engineering Guides</a><span>Notes, architecture, and working code</span></div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+</header>
+
+<main class="hub">
+  <section class="hub-hero">
+    <div class="eyebrow">Engineering guides</div>
+    <h1>Databricks Engineering Guides</h1>
+    <p>Practical guides on how data systems work on Databricks, with diagrams, trade-offs, and runnable examples. Structured and enhanced with AI to add lightweight animations and interactive examples for a more intuitive read.</p>
+  </section>
+
+  <section class="hub-grid" aria-label="Engineering guides">
+    <a class="gcard" href="guides/bytes-to-insight/">
+      <div class="gcard-img">
+        <img src="guides/bytes-to-insight/comic-intro.jpg" alt="Sketch: turning PDFs, scans, and binary logs into Delta tables">
+      </div>
+      <div class="gcard-body">
+        <h2>Unstructured and Specialized Files</h2>
+        <p>Turning PDFs, scans, images, and domain binary logs into governed Delta tables with volumes, Auto Loader, and parsers.</p>
+        <div class="gcard-foot">Read guide <span class="arr">&rarr;</span></div>
+      </div>
+    </a>
+
+    <a class="gcard" href="guides/lakeflow/">
+      <div class="gcard-img" style="background:var(--panel)">
+        <svg viewBox="0 0 480 220" role="img" aria-label="Sketch: manual plumbing to declarative Lakeflow tables">
+          <defs>
+            <filter id="hubSk"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+          </defs>
+          <g filter="url(#hubSk)">
+            <rect class="ln" x="20" y="24" width="150" height="156" rx="14"/>
+            <path class="ln thin" d="M36 140 C 66 110, 56 80, 96 92 S 130 144, 156 108" style="stroke:var(--amber)"/>
+            <path class="ln thin" d="M36 86 C 78 68, 102 128, 152 146" style="stroke:var(--acc)"/>
+            <path class="ln" d="M182 102 C 216 74, 258 74, 294 102"/>
+            <path class="ln" d="M282 94 L294 102 L281 110"/>
+            <rect class="ln" x="308" y="24" width="152" height="156" rx="14"/>
+            <ellipse class="ln" cx="348" cy="116" rx="18" ry="6" style="stroke:#b45309"/>
+            <path class="ln" d="M330 116 L330 146 Q348 155 366 146 L366 116" style="stroke:#b45309"/>
+            <ellipse class="ln" cx="394" cy="116" rx="18" ry="6" style="stroke:#64748b"/>
+            <path class="ln" d="M376 116 L376 146 Q394 155 412 146 L412 116" style="stroke:#64748b"/>
+            <ellipse class="ln" cx="440" cy="116" rx="18" ry="6" style="stroke:#ca8a04"/>
+            <path class="ln" d="M422 116 L422 146 Q440 155 458 146 L458 116" style="stroke:#ca8a04"/>
+          </g>
+          <text class="skt" x="95" y="54" text-anchor="middle" font-size="22" font-weight="700">Manual plumbing</text>
+          <text class="skt" x="95" y="168" text-anchor="middle" font-size="15" style="fill:var(--acc)">cron · checkpoints · retries</text>
+          <text class="skt" x="238" y="72" text-anchor="middle" font-size="18" font-weight="700">declare</text>
+          <text class="skt" x="238" y="132" text-anchor="middle" font-size="15" style="fill:var(--mute)">Connect · Pipelines · Jobs</text>
+          <text class="skt" x="384" y="54" text-anchor="middle" font-size="22" font-weight="700">Lakeflow</text>
+          <text class="skt" x="384" y="84" text-anchor="middle" font-size="16" style="fill:var(--green)">order ✓ state ✓ quality ✓</text>
+          <text class="skt" x="348" y="169" text-anchor="middle" font-size="14">bronze</text>
+          <text class="skt" x="394" y="169" text-anchor="middle" font-size="14">silver</text>
+          <text class="skt" x="440" y="169" text-anchor="middle" font-size="14">gold</text>
+          <text class="skt" x="240" y="206" text-anchor="middle" font-size="20" font-weight="700">You declare. <tspan style="fill:var(--green)">The engine runs.</tspan></text>
+        </svg>
+      </div>
+      <div class="gcard-body">
+        <h2>Lakeflow: Ingest, Transform, Orchestrate</h2>
+        <p>How Lakeflow Connect, Spark Declarative Pipelines, and Lakeflow Jobs work together—from ingestion to production operations.</p>
+        <div class="gcard-foot">Read guide <span class="arr">&rarr;</span></div>
+      </div>
+    </a>
+  </section>
+</main>
+
+<script src="assets/js/theme.js"></script>
 </body>
 </html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operating pipelines — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Operating pipelines</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Operations</div><h1>Operating pipelines in production</h1><p class="lede">Orchestration with Lakeflow Jobs, standalone tables, event log triage, Unity Catalog permissions, and safe migration/backfill patterns.</p></section>
+<section id="when-to-orchestrate" class="sec">
+  <div class="eyebrow">04.1 · Orchestration</div>
+  <h2>When to wrap a pipeline in a Lakeflow job</h2>
+  <p class="lede">A pipeline can run manually, on its own schedule, or in continuous mode. Wrap it in a <b>Lakeflow Job</b> when you need cross-pipeline sequencing, non-pipeline tasks (SQL reconciliation, ML scoring, dbt), event triggers, or conditional branching.</p>
+  <div class="dag rv"><div class="dag-row" id="jobDag">
+    <div class="dag-task trig"><b>Table update</b><div class="dt-t">bronze CDC table</div></div><div class="dag-arr"></div>
+    <div class="dag-task pip"><b>Silver pipeline</b><div class="dt-t">pipeline_task</div></div><div class="dag-arr"></div>
+    <div class="dag-task pip"><b>Gold pipeline</b><div class="dt-t">pipeline_task</div></div><div class="dag-arr"></div>
+    <div class="dag-task nb"><b>Reconcile totals</b><div class="dt-t">sql_task</div></div><div class="dag-arr"></div>
+    <div class="dag-task pip"><b>BI pipeline</b><div class="dt-t">pipeline_task</div></div>
+  </div></div>
+<pre class="code" data-lang="yaml">resources:
+  jobs:
+    sales_daily_job:
+      name: sales_daily_${bundle.target}
+      trigger:
+        table_update:
+          table_names: ["${var.env}_bronze.crm_cdc.CustomerChange"]
+      tasks:
+        - task_key: staging_pipeline
+          pipeline_task: { pipeline_id: "${resources.pipelines.sales_silver_pipeline.id}" }
+        - task_key: core_pipeline
+          depends_on: [{ task_key: staging_pipeline }]
+          pipeline_task: { pipeline_id: "${resources.pipelines.sales_gold_pipeline.id}" }
+        - task_key: reconcile_totals
+          depends_on: [{ task_key: core_pipeline }]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file: { path: ../src/sql/reconcile_sales_totals.sql }</pre>
+</section>
+<section id="trigger-types" class="sec">
+  <div class="eyebrow">04.2 · Triggers</div>
+  <h2>Job trigger types</h2>
+  <table class="t rv">
+    <thead><tr><th>Trigger</th><th>Fires when</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>Scheduled (cron)</td><td>Clock time</td><td>SLA-bound nightly/hourly batch</td></tr>
+      <tr><td>File arrival</td><td>New files land in a volume/external location</td><td>Irregular vendor drops</td></tr>
+      <tr><td>Table update</td><td>Upstream Delta table commits new data</td><td>Chaining layers without hard-coded clock offsets</td></tr>
+      <tr><td>Continuous</td><td>Immediately after previous run completes</td><td>Always-on low-latency jobs</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="standalone-st-mv" class="sec">
+  <div class="eyebrow">04.3 · Standalone</div>
+  <h2>Standalone streaming tables and materialized views</h2>
+  <p class="lede">Running <code>CREATE OR REFRESH STREAMING TABLE</code> or <code>MATERIALIZED VIEW</code> directly in a SQL warehouse creates a hidden serverless pipeline (type <code>DBSQL</code>) for that single table. Use standalone tables for self-contained report MVs; use a pipeline project when tables form a multi-step graph or use Python flows/sinks.</p>
+</section>
+<section id="pipeline-settings" class="sec">
+  <div class="eyebrow">04.4 · Configuration</div>
+  <h2>Pipeline settings and runtime</h2>
+  <p class="lede">Lakeflow pipelines run on Apache Spark Declarative Pipelines (SDP) and the performance-optimized Databricks Runtime. Serverless is the default and is required for incremental MV refresh.</p>
+  <table class="t rv">
+    <thead><tr><th>Setting</th><th>Purpose</th><th>Production recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>Compute</td><td>Serverless vs. classic cluster</td><td>Serverless</td></tr>
+      <tr><td>Mode</td><td>Triggered vs. continuous</td><td>Triggered unless sub-minute latency is required</td></tr>
+      <tr><td>Development mode</td><td>Reuses cluster &amp; skips retries in DEV</td><td><code>false</code> in QA/PRD</td></tr>
+      <tr><td>Run as</td><td>Execution identity for UC reads/writes</td><td>Service principal in QA/PRD</td></tr>
+      <tr><td>Configuration</td><td>Key/value parameters (<code>${env}</code>)</td><td>Parameterize all environment-specific names</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="behind-the-scenes" class="sec">
+  <div class="eyebrow">04.5 · Internals</div>
+  <h2>What a pipeline creates behind the scenes</h2>
+  <p class="lede">Deploy and run a pipeline to see which objects are published to Unity Catalog, which are hidden, and which are never materialized.</p>
+  <div class="sim rv" id="artSim">
+    <div class="sim-head"><h4>Deploy + first update of <code>clickstream_silver_dev</code></h4><span class="sub" id="artStep"></span></div>
+    <div class="sim-ctl"><button class="btn pri" type="button" id="artGo">&#9654; Deploy and run</button><button class="btn" type="button" id="artReset">&#8635; Reset</button></div>
+    <div class="sim-body"><div class="art" id="artGrid">
+      <div class="a"><h4>1. Pipeline object</h4><p>Settings, source paths, run-as identity, ACLs.</p><div class="loc">workspace · pipeline_id 9d1c…e4</div><span class="vis pub">VISIBLE</span></div>
+      <div class="a"><h4>2. Published datasets</h4><p>Delta tables with type <code>STREAMING_TABLE</code> or <code>MATERIALIZED_VIEW</code>.</p><div class="loc">dev_silver.app_events.click_event</div><span class="vis pub">PUBLISHED</span></div>
+      <div class="a hid"><h4>3. Event log table</h4><p>Hidden Delta table in default catalog/schema; query via <code>event_log()</code> or publish by name.</p><div class="loc">dev_silver.app_events.event_log_9d1c…</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>4. Checkpoints &amp; state</h4><p>Managed per flow; reset only on full refresh.</p><div class="loc">pipeline-managed storage</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>5. __databricks_internal</h4><p>Reserved catalog for internal MV backing state. Never query or alter it.</p><div class="loc">__databricks_internal.*</div><span class="vis hide">RESERVED</span></div>
+      <div class="a hid"><h4>6. Auto Loader schema</h4><p>Inferred schemas and evolution stored at the event log location.</p><div class="loc">event log location</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>7. Private datasets</h4><p>Materialized but not published to Unity Catalog.</p><div class="loc">wip_product_category_match</div><span class="vis hide">PIPELINE ONLY</span></div>
+      <div class="a none"><h4>8. Temporary views</h4><p>Evaluated inline during updates; nothing stored.</p><div class="loc">customer_change_clean</div><span class="vis no">NOT STORED</span></div>
+      <div class="a"><h4>9. Lineage &amp; system tables</h4><p>Table lineage in UC; metadata in <code>system.lakeflow.pipelines</code>.</p><div class="loc">system.lakeflow.pipelines</div><span class="vis pub">VISIBLE</span></div>
+    </div></div>
+    <div class="sim-log" id="artLog">Nothing deployed yet.</div>
+  </div>
+</section>
+<section id="event-log" class="sec">
+  <div class="eyebrow">04.6 · Observability</div>
+  <h2>Event log explorer</h2>
+  <p class="lede">Every update writes structured events: state transitions, expectation counts, incremental MV planning decisions, and exceptions. Run an update below and click any row to inspect its JSON payload.</p>
+  <div class="sim rv" id="elSim">
+    <div class="sim-head"><h4>Live event log of <code>clickstream_silver_dev</code></h4><span class="sub"><label><input type="checkbox" id="elFail"> inject a failure</label> · <span id="elCount">0 events</span></span></div>
+    <div class="sim-ctl">
+      <button class="btn pri" type="button" id="elRun">&#9654; Run update</button>
+      <span class="apibar" id="elBar" style="margin:0;border:0;padding:0;background:none">
+        <button class="chip on" type="button" data-f="all">all</button>
+        <button class="chip" type="button" data-f="update_progress">update_progress</button>
+        <button class="chip" type="button" data-f="flow_progress">flow_progress</button>
+        <button class="chip" type="button" data-f="def">*_definition</button>
+        <button class="chip" type="button" data-f="user">user_action / create_update</button>
+        <button class="chip" type="button" data-f="planning_information">planning_information</button>
+      </span>
+    </div>
+    <div class="sim-body"><div class="elog">
+      <div class="elog-t" id="elRows"></div>
+      <div class="elog-d" id="elDetail">Click an event to inspect its record.</div>
+    </div></div>
+  </div>
+  <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="q1">Setup view</button><button type="button" data-t="q2">Rows + DQ metrics</button><button type="button" data-t="q3">MV refresh plan</button><button type="button" data-t="q4">Errors</button></div>
+  <div class="pane" data-p="q1"><pre class="code" data-lang="sql">-- Publish event_log in pipeline settings, then share via a view:
+CREATE VIEW dev_silver.app_events.clickstream_silver_event_log_view AS
+SELECT * FROM dev_silver.app_events.clickstream_silver_pipeline_event_log;
+
+GRANT SELECT ON VIEW dev_silver.app_events.clickstream_silver_event_log_view TO `data-ops`;</pre></div>
+  <div class="pane" data-p="q2" hidden><pre class="code" data-lang="sql">SELECT origin.update_id, origin.flow_name,
+       SUM(TRY_CAST(details:flow_progress.metrics.num_output_rows AS BIGINT)) AS output_rows,
+       SUM(TRY_CAST(details:flow_progress.data_quality.dropped_records AS BIGINT)) AS dropped_rows
+FROM dev_silver.app_events.clickstream_silver_event_log_view
+WHERE event_type = 'flow_progress'
+GROUP BY ALL ORDER BY origin.update_id DESC;</pre></div>
+  <div class="pane" data-p="q3" hidden><pre class="code" data-lang="sql">SELECT timestamp, origin.dataset_name, details:planning_information
+FROM dev_silver.app_events.clickstream_silver_event_log_view
+WHERE event_type = 'planning_information'
+ORDER BY timestamp DESC LIMIT 20;</pre></div>
+  <div class="pane" data-p="q4" hidden><pre class="code" data-lang="sql">SELECT timestamp, origin.update_id, origin.flow_name, message, error
+FROM dev_silver.app_events.clickstream_silver_event_log_view
+WHERE level = 'ERROR' ORDER BY timestamp DESC;</pre></div></div>
+</section>
+<section id="access-model" class="sec">
+  <div class="eyebrow">04.7 · Security</div>
+  <h2>Access and permissions</h2>
+  <p class="lede">Two permission layers control a pipeline: <b>pipeline ACLs</b> (who can view, run, or edit the pipeline) and <b>Unity Catalog grants</b> on the pipeline's <b>run-as identity</b> (which tables it can read and write). Pick a persona below for the exact grants.</p>
+  <div class="sim rv" id="aclSim">
+    <div class="sim-head"><h4>Access checker</h4><span class="sub" id="aclSub">pick a persona</span></div>
+    <div class="sim-body">
+      <div class="persona" id="aclP">
+        <button class="chip" type="button" data-p="dev">Pipeline developer (DEV)</button>
+        <button class="chip" type="button" data-p="sp">Run-as service principal (QA/PRD)</button>
+        <button class="chip" type="button" data-p="ingest">Ingestion engineer (Connect)</button>
+        <button class="chip" type="button" data-p="ops">On-call operator</button>
+        <button class="chip" type="button" data-p="mon">DQ / monitoring reader</button>
+        <button class="chip" type="button" data-p="bi">Analyst / BI user</button>
+      </div>
+      <div class="acl" id="aclList"></div>
+    </div>
+  </div>
+</section>
+<section id="migrate-and-backfill" class="sec">
+  <div class="eyebrow">04.8 · Migration &amp; backfill</div>
+  <h2>Move, rename, or redesign without losing history</h2>
+  <p class="lede">A streaming table's rows live in Unity Catalog, while its checkpoint offsets are internal to the pipeline. If your source has already purged old events, either move the table to another pipeline via <code>pipelines.pipelineId</code>, or seed the new table once (<code>INSERT INTO ONCE</code>) and start the live flow at the exact <code>endOffset</code> from the old event log.</p>
+  <div class="sim rv" id="cutSim">
+    <div class="sim-head"><h4>Cutover simulator: source purged e1–e6</h4><span class="sub">pick a strategy</span></div>
+    <div class="cut-bar" id="cutBar">
+      <button class="chip" type="button" data-s="replay">1 · Replay source</button>
+      <button class="chip" type="button" data-s="latest">2 · Start at latest</button>
+      <button class="chip" type="button" data-s="seedlatest">3 · Seed + latest</button>
+      <button class="chip" type="button" data-s="handover">4 · Seed + exact hand-over</button>
+      <button class="chip" type="button" data-s="overlap">5 · Seed + overlap, append</button>
+      <button class="chip" type="button" data-s="cdc">6 · Seed + overlap, Auto CDC</button>
+    </div>
+    <div class="sim-body">
+      <div class="cut-row"><div class="cl">Source today<small>retention keeps e7+</small></div><div class="cvs" id="cutSrc"></div></div>
+      <div class="cut-row"><div class="cl">Old table<small>stopped after e9</small></div><div class="cvs" id="cutOld"></div></div>
+      <div class="cut-row"><div class="cl">New table<small id="cutNewSub">after first update</small></div><div class="cvs" id="cutNew"></div></div>
+      <div class="cut-key"><span><i class="cv src purged">e</i>purged</span><span><i class="cv src after">e</i>arrived after stop</span><span><i class="cv seed">e</i>one-time seed</span><span><i class="cv live">e</i>live flow</span><span><i class="cv miss">e</i>missing</span><span><i class="cv dup">e</i>duplicate</span></div>
+      <div class="cut-sum" id="cutSum"></div>
+    </div>
+    <div class="sim-log" id="cutLog">Pick a strategy to see what the new table ends up with.</div>
+  </div>
+  <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="sql">1 · Find hand-over offset</button><button type="button" data-t="py">2 · Seed + live flow</button><button type="button" data-t="mv">3 · Move table (same metastore)</button></div>
+  <div class="pane" data-p="sql">
+<pre class="code" data-lang="sql"><span class="k">WITH</span> progress <span class="k">AS</span> (
+  <span class="k">SELECT</span> origin.flow_name, timestamp,
+         <span class="n">parse_json</span>(<span class="n">get_json_object</span>(details, <span class="s">'$.stream_progress.progress_json'</span>)) <span class="k">AS</span> p
+  <span class="k">FROM</span> <span class="n">event_log</span>(<span class="k">TABLE</span>(dev_silver.commerce.order_event))
+  <span class="k">WHERE</span> event_type = <span class="s">'stream_progress'</span>
+)
+<span class="k">SELECT</span> flow_name, timestamp, p:sources[0].endOffset <span class="k">AS</span> hand_over_offset
+<span class="k">FROM</span> progress
+<span class="k">QUALIFY</span> <span class="n">row_number</span>() <span class="k">OVER</span> (<span class="k">PARTITION BY</span> flow_name <span class="k">ORDER BY</span> timestamp <span class="k">DESC</span>) = 1;</pre></div>
+  <div class="pane" data-p="py" hidden>
+<pre class="code" data-lang="python">TARGET = <span class="s">"dev_silver.commerce.order_event_enriched"</span>
+dp.create_streaming_table(name=TARGET, table_properties={<span class="s">"pipelines.reset.allowed"</span>: <span class="s">"false"</span>})
+
+<span class="d">@dp.append_flow</span>(target=TARGET, name=<span class="s">"seed_old"</span>, once=<span class="k">True</span>)
+<span class="k">def</span> <span class="n">seed</span>():
+    <span class="k">return</span> spark.read.table(<span class="s">"dev_silver.commerce.order_event"</span>)
+
+<span class="d">@dp.append_flow</span>(target=TARGET, name=<span class="s">"live_kafka"</span>)
+<span class="k">def</span> <span class="n">live</span>():
+    <span class="k">return</span> (spark.readStream.format(<span class="s">"kafka"</span>)
+            .option(<span class="s">"kafka.bootstrap.servers"</span>, spark.conf.get(<span class="s">"kafka_brokers"</span>))
+            .option(<span class="s">"subscribe"</span>, <span class="s">"order-events"</span>)
+            .option(<span class="s">"startingOffsets"</span>, spark.conf.get(<span class="s">"order_events_hand_over_offsets"</span>))
+            .load())</pre></div>
+  <div class="pane" data-p="mv" hidden>
+<pre class="code" data-lang="sql"><span class="c">-- 1. Stop source pipeline, remove definition from source code</span>
+<span class="c">-- 2. Reassign ownership to destination pipeline:</span>
+<span class="k">ALTER STREAMING TABLE</span> dev_silver.commerce.order_event
+  <span class="k">SET TBLPROPERTIES</span> (<span class="s">'pipelines.pipelineId'</span> = <span class="s">'&lt;destination-pipeline-id&gt;'</span>);
+<span class="c">-- 3. Add definition to destination pipeline (remove ONCE backfill flows first)</span></pre></div></div>
+</section>
+<section id="lab-operate" class="sec">
+  <div class="eyebrow">04.9 · Example 4 · hands-on</div>
+  <h2>Example: schedule, monitor, and grant access</h2>
+  <p class="lede">Wrap <code>events_pipeline_dev</code> in a Lakeflow Job (daily schedule or file-arrival trigger), query its event log, and grant analysts read-only access to gold.</p>
+<pre class="code" data-lang="sql">-- 1. Inspect the last update in the event log view
+SELECT timestamp, level, message
+FROM events_pipeline_dev_event_log_view
+WHERE level = 'ERROR' OR event_type = 'flow_progress'
+ORDER BY timestamp DESC;
+
+-- 2. Grant least-privilege read access to gold only
+GRANT SELECT ON TABLE dev_gold.events.daily_summary TO `analysts`;</pre>
+</section>
+<div class="pager"><a href="incremental.html"><span>Previous</span><b>&larr; Incremental processing</b></a><a class="next-p" href="connectors.html"><span>Next</span><b>Custom connectors & reference &rarr;</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>

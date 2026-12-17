@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Core concepts — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Core concepts</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Core concepts</div><h1>Pipelines, jobs, and the dataflow graph</h1><p class="lede">Understand the boundary between a declarative pipeline and a procedural job, run a three-table pipeline, and read any pipeline definition.</p></section>
+<section id="pipeline-vs-job" class="sec">
+  <div class="eyebrow">01.1 · Disambiguation</div>
+  <h2>Lakeflow pipeline vs. Lakeflow job</h2>
+  <p class="lede">A <b>Lakeflow job</b> is a procedural task orchestrator: it runs notebooks, SQL scripts, dbt tasks, or pipelines in a sequence you wire together, and it only knows whether each task succeeded or failed. A <b>Lakeflow pipeline</b> is a declarative program about tables: it reads your SQL or Python definitions, infers table dependencies, and executes an <b>update</b>.</p>
+  <table class="t rv">
+    <thead><tr><th>Dimension</th><th>Lakeflow Jobs</th><th>Lakeflow Spark Declarative Pipelines</th></tr></thead>
+    <tbody>
+      <tr><td>Unit of work</td><td>Task (notebook, SQL, pipeline, Python, dbt)</td><td>Flow into a dataset (streaming table, materialized view) or sink</td></tr>
+      <tr><td>Execution name</td><td>Job run</td><td>Pipeline update</td></tr>
+      <tr><td>Dependency model</td><td>Explicitly wired <code>depends_on</code> between tasks</td><td>Automatically inferred from table references in queries</td></tr>
+      <tr><td>State &amp; checkpoints</td><td>Managed by your code inside each task</td><td>Managed automatically per flow by the engine</td></tr>
+      <tr><td>Work together?</td><td colspan="2">Yes — a job can trigger a pipeline as a <code>pipeline_task</code> alongside SQL checks, notebooks, or downstream jobs.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="declarative-model" class="sec">
+  <div class="eyebrow">01.2 · Execution model</div>
+  <h2>Declarative vs. procedural</h2>
+  <p class="lede">In a procedural Structured Streaming notebook, you manage the stream reader, checkpoint directory, trigger, retries, and task order. In a declarative pipeline, you declare the target table and query; the engine handles execution order, checkpoints, transient retries, and incremental state.</p>
+  <div class="compare rv">
+    <div class="compare-side"><div class="compare-head" style="background:var(--acc-bg);color:var(--acc)">Procedural (Structured Streaming in a job)</div><div class="compare-body">
+<pre class="code" data-lang="python"><span class="c"># You manage checkpoints, triggers, retries, and task wiring</span>
+(spark.readStream
+   .table(<span class="s">"dev_bronze.sap.VBAK"</span>)
+   .writeStream
+   .option(<span class="s">"checkpointLocation"</span>,
+           <span class="s">"/Volumes/dev_silver/sap/chk/vbak"</span>)
+   .trigger(availableNow=<span class="k">True</span>)
+   .toTable(<span class="s">"dev_silver.sap.vbak"</span>))</pre>
+    </div></div>
+    <div class="compare-side"><div class="compare-head left">Declarative (Lakeflow pipeline)</div><div class="compare-body">
+<pre class="code" data-lang="sql"><span class="c">-- You declare the table; the engine manages checkpoints &amp; order</span>
+<span class="k">CREATE OR REFRESH STREAMING TABLE</span> vbak
+<span class="k">COMMENT</span> <span class="s">'SAP sales document header, technical copy'</span>
+<span class="k">AS SELECT</span> *
+<span class="k">FROM STREAM</span>(dev_bronze.sap.VBAK);</pre>
+    </div></div>
+  </div>
+  <div class="subh">Loops, parameterization, and metadata-driven pipelines</div>
+  <p>Having 50 similar tables does <b>not</b> force you out of declarative pipelines. You have three options before falling back to procedural code:</p>
+  <table class="t rv">
+    <thead><tr><th>Option</th><th>How it works</th><th>Support &amp; trade-offs</th></tr></thead>
+    <tbody>
+      <tr><td><b>Python metaprogramming</b></td><td>Wrap <code>@dp.table</code> / <code>@dp.materialized_view</code> in a factory function and call it in a <code>for</code> loop over a config list.</td><td><b>Official pattern.</b> List must be deterministic across updates; pass loop variables as function arguments to avoid closure bugs.</td></tr>
+      <tr><td><b><code>sdp-meta</code></b> (formerly <code>dlt-meta</code>)</td><td>YAML/JSON metadata-driven framework that generates bronze &amp; silver pipelines.</td><td><b>Databricks Labs (not an official Databricks product / no SLA).</b> Active work moved to <code>databrickslabs/sdp-meta</code>; <code>dlt-meta</code> is now a deprecated wrapper.</td></tr>
+      <tr><td><b>Build-time code generation</b></td><td>Generate plain <code>.sql</code> or <code>.py</code> files from Jinja2/YAML templates in CI before bundle deploy.</td><td>Easy to inspect in Git; zero runtime framework dependency.</td></tr>
+    </tbody>
+  </table>
+<pre class="code mt rv" data-lang="python"><span class="k">from</span> pyspark <span class="k">import</span> pipelines <span class="k">as</span> dp
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+<span class="c"># Official Python metaprogramming: factory function binds each loop value cleanly</span>
+<span class="k">def</span> <span class="n">register_region_table</span>(region):
+    <span class="d">@dp.materialized_view</span>(name=<span class="s">f"dev_gold.sales.orders_{region.lower()}"</span>)
+    <span class="k">def</span> <span class="n">_view</span>():
+        <span class="k">return</span> spark.read.table(<span class="s">"dev_silver.sales.orders"</span>).filter(F.col(<span class="s">"region"</span>) == region)
+
+<span class="k">for</span> region <span class="k">in</span> [<span class="s">"EAST"</span>, <span class="s">"WEST"</span>, <span class="s">"EMEA"</span>]:
+    register_region_table(region)</pre>
+  <div class="callout rv"><b>When procedural is still better:</b> use a <b>Lakeflow Job</b> (<code>for_each_task</code>, <code>condition_task</code>, or notebooks) when control flow happens <i>between</i> execution steps—branching on row counts, calling external APIs mid-run, or computing the table list dynamically at runtime.</div>
+</section>
+<section id="first-pipeline" class="sec">
+  <div class="eyebrow">01.4 · Example 1 · hands-on</div>
+  <h2>Your first pipeline: bronze &rarr; silver &rarr; gold</h2>
+  <p class="lede">Create a pipeline named <code>events_pipeline_dev</code> (serverless, pointing at your dev catalog), attach a SQL notebook with the three statements below, and click <b>Start</b>. The sample dataset ships in every Databricks workspace.</p>
+<pre class="code" data-lang="sql">CREATE SCHEMA IF NOT EXISTS dev_bronze.events;
+CREATE SCHEMA IF NOT EXISTS dev_silver.events;
+CREATE SCHEMA IF NOT EXISTS dev_gold.events;
+
+-- Bronze: streaming table because the folder only gains new files
+CREATE OR REFRESH STREAMING TABLE dev_bronze.events.raw AS
+SELECT * FROM STREAM read_files(
+  '/databricks-datasets/structured-streaming/events',
+  format =&gt; 'json');
+
+-- Silver: materialized view for cleaned, typed records
+CREATE OR REFRESH MATERIALIZED VIEW dev_silver.events.clean AS
+SELECT from_unixtime(time)        AS event_time,
+       action,
+       date(from_unixtime(time))  AS event_date
+FROM dev_bronze.events.raw
+WHERE action IS NOT NULL;
+
+-- Gold: materialized view for daily aggregates
+CREATE OR REFRESH MATERIALIZED VIEW dev_gold.events.daily_summary AS
+SELECT event_date, action, count(*) AS events
+FROM dev_silver.events.clean
+GROUP BY event_date, action;</pre>
+  <p class="mt"><b>What happens on run 1 vs. run 2:</b> On the first run, the engine parses all three statements, infers <code>raw &rarr; clean &rarr; daily_summary</code>, ingests 100,000 JSON events, and records checkpoints. Click <b>Start</b> a second time: bronze skips every already-read file and finishes in seconds.</p>
+</section>
+<section id="pipeline-anatomy" class="sec">
+  <div class="eyebrow">01.5 · Syntax</div>
+  <h2>Anatomy of a pipeline definition</h2>
+  <p class="lede">Every pipeline file declares datasets and how data flows into them. Click any highlighted part in the SQL or Python code below to see what it controls.</p>
+  <div class="anat-wrap rv" id="anatSim">
+    <div class="anat-legend" id="anatLegend">
+      <button class="chip on" type="button" data-r="all">Show all</button>
+      <button class="chip" type="button" data-r="ds"><i class="i-ds"></i>Dataset</button>
+      <button class="chip" type="button" data-r="fl"><i class="i-fl"></i>Flow</button>
+      <button class="chip" type="button" data-r="qr"><i class="i-qr"></i>Query</button>
+      <button class="chip" type="button" data-r="rd"><i class="i-rd"></i>Read mode</button>
+      <button class="chip" type="button" data-r="rf"><i class="i-rf"></i>Dependency</button>
+      <button class="chip" type="button" data-r="pr"><i class="i-pr"></i>Parameter</button>
+      <button class="chip" type="button" data-r="op"><i class="i-op"></i>Options &amp; checks</button>
+    </div>
+    <div class="g2">
+<pre class="code" data-lang="sql"><span class="gw ds" data-k="ds">CREATE OR REFRESH STREAMING TABLE order_clean</span> (
+  <span class="gw op" data-k="ex">CONSTRAINT valid_amount
+    EXPECT (order_total_amt &gt;= 0) ON VIOLATION DROP ROW</span>
+)
+<span class="gw op" data-k="op">COMMENT 'Typed and validated orders'
+CLUSTER BY (order_dt)</span>
+<span class="gw fl" data-k="fl">AS</span> <span class="gw qr" data-k="qr">SELECT OrderId                           AS order_id,
+       CAST(OrderTs AS TIMESTAMP)        AS order_ts,
+       CAST(OrderTs AS DATE)             AS order_dt,
+       CAST(OrderTotal AS DECIMAL(12,2)) AS order_total_amt
+FROM</span> <span class="gw rd" data-k="rd">STREAM</span>(<span class="gw pr" data-k="pr">${env}</span><span class="gw rf" data-k="rf">_bronze.ecommerce.SalesOrder</span>);</pre>
+<pre class="code" data-lang="python">from pyspark import pipelines as dp
+from pyspark.sql import functions as F
+
+<span class="gw pr" data-k="pr">env = spark.conf.get("env")</span>
+
+<span class="gw ds" data-k="ds">@dp.table(name="order_clean",</span>
+<span class="gw op" data-k="op">          comment="Typed and validated orders",
+          cluster_by=["order_dt"]</span><span class="gw ds" data-k="ds">)</span>
+<span class="gw op" data-k="ex">@dp.expect_or_drop("valid_amount", "order_total_amt &gt;= 0")</span>
+<span class="gw fl" data-k="fl">def order_clean():
+    return</span> (<span class="gw rd" data-k="rd">spark.readStream</span>
+        .table(<span class="gw rf" data-k="rf">f"{env}_bronze.ecommerce.SalesOrder"</span>)
+        <span class="gw qr" data-k="qr">.select(
+            F.col("OrderId").alias("order_id"),
+            F.col("OrderTs").cast("timestamp").alias("order_ts"),
+            F.col("OrderTs").cast("date").alias("order_dt"),
+            F.col("OrderTotal").cast("decimal(12,2)")
+             .alias("order_total_amt"))</span>)</pre>
+    </div>
+    <div class="m360-info mt" id="anatInfo">Click any highlighted token above. Key rules: Python dataset functions must return a DataFrame with no side effects (no <code>collect()</code>, <code>count()</code>, or <code>saveAsTable()</code>), and dependencies cannot form cycles.</div>
+  </div>
+</section>
+<section id="dataflow-graph" class="sec">
+  <div class="eyebrow">01.6 · Graph execution</div>
+  <h2>From source files to a dataflow graph</h2>
+  <p class="lede">The engine parses every SQL and Python file in your pipeline folder, detects table references, and builds a directed acyclic graph (DAG). File order does not matter. Click any node or run the simulated update below.</p>
+  <div class="graph rv">
+    <svg id="dfg" viewBox="0 0 1000 300" role="img" aria-label="Example dataflow graph"></svg>
+    <div class="legend"><span><i style="border-color:var(--amber);background:var(--amber-bg)"></i>external source</span><span><i style="border-style:dashed"></i>temporary view</span><span><i style="border-color:var(--blue);background:var(--blue-bg)"></i>streaming table</span><span><i style="border-color:var(--green);background:var(--green-bg)"></i>materialized view</span><span><i style="border-color:var(--violet);background:var(--violet-bg)"></i>sink</span></div>
+    <div class="sim-ctl" style="padding:12px 0 4px;border:0"><button class="btn pri" type="button" id="dfgRun">&#9654; Run an update on this graph</button><span class="sub">Independent branches execute in parallel.</span></div>
+    <div class="graph-info" id="dfgInfo">Click a node to see its definition pattern.</div>
+  </div>
+</section>
+<div class="pager"><a href="index.html"><span>Previous</span><b>&larr; Scope and roadmap</b></a><a class="next-p" href="ingestion.html"><span>Next</span><b>Ingestion with Lakeflow Connect &rarr;</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>

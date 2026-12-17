@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scope and roadmap — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Scope and roadmap</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<section id="start" class="hero">
+  <div class="eyebrow">Engineering guide · Databricks Lakeflow</div>
+  <h1>Lakeflow: Ingest, Transform, Orchestrate</h1>
+  <figure class="zh" aria-label="Sketch: from manual plumbing to declarative Lakeflow pipelines">
+    <svg viewBox="0 0 1000 415" role="img">
+      <defs>
+        <filter id="zhSk"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+        <pattern id="zhHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="1.3" opacity=".35"/></pattern>
+      </defs>
+      <g filter="url(#zhSk)">
+        <rect class="ln draw" x="20" y="34" width="345" height="325" rx="20"/>
+        <rect class="ln draw d2" x="635" y="34" width="345" height="325" rx="20"/>
+        <path class="ln pipe draw" d="M38 292 C 90 242, 60 172, 130 184 S 212 284, 262 224 S 302 134, 348 174"/>
+        <path class="ln pipe draw d2" d="M40 152 C 120 112, 162 244, 232 164 S 322 254, 350 294"/>
+        <path class="ln pipe thin draw d3" d="M70 335 C 110 290, 150 340, 190 308 S 270 290, 330 336"/>
+        <circle class="ln pipe thin" cx="130" cy="184" r="7"/><circle class="ln pipe thin" cx="262" cy="224" r="7"/><circle class="ln pipe thin" cx="232" cy="164" r="7"/>
+        <circle class="ln" cx="192" cy="230" r="14" style="fill:var(--panel)"/>
+        <path class="ln" d="M192 244 L192 286 M192 286 L177 318 M192 286 L207 318 M192 254 L173 232 M192 254 L211 232"/>
+        <path class="ln thin" d="M186 228 l3 3 m0 -3 l-3 3 M196 228 l3 3 m0 -3 l-3 3 M187 239 q5 -4 10 0"/>
+        <path class="ln thin" d="M214 214 q5 8 0 12 q-5 -4 0 -12" style="stroke:var(--blue)"/>
+        <path class="ln draw d2" d="M378 200 C 440 132, 560 132, 622 200"/>
+        <path class="ln" d="M600 188 L622 200 L599 213"/>
+        <rect class="ln" x="393" y="230" width="66" height="42" rx="10" style="fill:url(#zhHatch);color:var(--amber)"/>
+        <rect class="ln" x="467" y="230" width="66" height="42" rx="10" style="fill:url(#zhHatch);color:var(--blue)"/>
+        <rect class="ln" x="541" y="230" width="66" height="42" rx="10" style="fill:url(#zhHatch);color:var(--violet)"/>
+        <path class="ln thin" d="M459 251 L467 251 M533 251 L541 251"/>
+        <ellipse class="ln" cx="700" cy="272" rx="30" ry="9" style="fill:url(#zhHatch);color:#b45309"/>
+        <path class="ln" d="M670 272 L670 318 Q700 332 730 318 L730 272" style="fill:url(#zhHatch);color:#b45309"/>
+        <ellipse class="ln" cx="780" cy="272" rx="30" ry="9" style="fill:url(#zhHatch);color:#64748b"/>
+        <path class="ln" d="M750 272 L750 318 Q780 332 810 318 L810 272" style="fill:url(#zhHatch);color:#64748b"/>
+        <ellipse class="ln" cx="860" cy="272" rx="30" ry="9" style="fill:url(#zhHatch);color:#ca8a04"/>
+        <path class="ln" d="M830 272 L830 318 Q860 332 890 318 L890 272" style="fill:url(#zhHatch);color:#ca8a04"/>
+        <path class="ln thin" d="M732 296 L746 296 M740 291 L747 296 L740 301 M812 296 L826 296 M820 291 L827 296 L820 301"/>
+        <g class="wob"><path class="ln" d="M934 240 Q 898 274 912 308 L 946 292 Z" style="fill:var(--acc);fill-opacity:.55"/></g>
+        <circle class="ln" cx="942" cy="222" r="14" style="fill:var(--panel)"/>
+        <path class="ln" d="M942 236 L942 280 M942 280 L929 318 M942 280 L955 318 M942 246 L920 214 M942 246 L964 214"/>
+        <path class="ln thin" d="M936 221 l0 1 M948 221 l0 1 M935 228 q7 6 14 0"/>
+        <path class="ln thin" d="M660 334 L975 334"/>
+        <g transform="rotate(-2.5 780 134)"><rect x="662" y="104" width="236" height="58" rx="9" fill="#111622" stroke="#334155" stroke-width="1.5"/></g>
+      </g>
+      <text class="t" x="192" y="78" text-anchor="middle" font-size="34" font-weight="700">Manual plumbing</text>
+      <text class="t tz fade" x="40" y="120" font-size="18" style="animation-delay:.6s">checkpointLocation = /chk/vbak</text>
+      <text class="t tz fade" x="236" y="116" font-size="18" style="animation-delay:.9s">cron 02:15 … then check</text>
+      <text class="t tz fade" x="258" y="202" font-size="17" style="animation-delay:1.2s">A → B → C ?</text>
+      <text class="t tz fade" x="36" y="224" font-size="17" style="animation-delay:1.5s">MERGE + retry loop</text>
+      <text class="t tz fade" x="236" y="348" font-size="17" style="animation-delay:1.8s">schema drift</text>
+      <text class="t tz fade" x="40" y="348" font-size="17" style="animation-delay:2.1s">full reload again</text>
+      <text class="t" x="500" y="120" text-anchor="middle" font-size="25" font-weight="700">declare, don't plumb</text>
+      <text class="t" x="426" y="258" text-anchor="middle" font-size="18" font-weight="700">Connect</text>
+      <text class="t" x="500" y="258" text-anchor="middle" font-size="18" font-weight="700">Pipelines</text>
+      <text class="t" x="574" y="258" text-anchor="middle" font-size="18" font-weight="700">Jobs</text>
+      <text class="t tm" x="500" y="298" text-anchor="middle" font-size="17">ingest · transform · orchestrate</text>
+      <text class="t" x="810" y="78" text-anchor="middle" font-size="34" font-weight="700">Governed tables</text>
+      <g transform="rotate(-2.5 780 134)"><text x="676" y="128" font-size="12.5" style="font-family:var(--mono);fill:#93c5fd">CREATE OR REFRESH</text><text x="676" y="149" font-size="12.5" style="font-family:var(--mono);fill:#e2e8f0">STREAMING TABLE orders AS …</text></g>
+      <text class="t th fade" x="660" y="198" font-size="19" style="animation-delay:1.4s">order ✓ checkpoints ✓ retries ✓</text>
+      <text class="t th fade" x="660" y="224" font-size="19" style="animation-delay:1.8s">lineage ✓ expectations ✓</text>
+      <text class="t" x="700" y="352" text-anchor="middle" font-size="17">bronze</text>
+      <text class="t" x="780" y="352" text-anchor="middle" font-size="17">silver</text>
+      <text class="t" x="860" y="352" text-anchor="middle" font-size="17">gold</text>
+      <text class="t fade" x="912" y="178" font-size="22" style="animation-delay:2s;fill:var(--amber)">✦</text>
+      <text class="t fade" x="962" y="196" font-size="16" style="animation-delay:2.3s;fill:var(--amber)">✦</text>
+      <text class="t" x="500" y="400" text-anchor="middle" font-size="28" font-weight="700">You declare. <tspan class="th">The engine runs.</tspan></text>
+    </svg>
+  </figure>
+  <p class="lede">In data engineering, <i>data pipeline</i> is a broad term—usually a sequence of steps that move and transform data from source to target, or simply an ETL/ELT process when the goal is data processing. As analytics, ML, and AI workloads have evolved, pipelines have grown beyond moving tables into end-to-end workflows aimed at serving downstream models, applications, and decisions. In Databricks, that workflow splits into three parts: <b>Lakeflow Connect</b> brings data in, <b>Lakeflow Spark Declarative Pipelines</b> transforms it into governed tables, and <b>Lakeflow Jobs</b> schedules and sequences tasks.</p>
+
+  <div class="callout"><b>Spark Declarative Pipelines vs. Lakeflow pipelines:</b> <b>Apache Spark™ Declarative Pipelines (SDP)</b> is the open-source framework in Apache Spark for building batch and streaming pipelines in SQL and Python (<code>pyspark.pipelines</code>). <b>Lakeflow pipelines</b> are built on SDP and interoperable with it—extending the framework with Databricks capabilities (like <code>AUTO CDC</code>, expectations, and managed serverless operations) and running on the performance-optimized Databricks Runtime.</div>
+
+  <table class="t mt">
+    <thead><tr><th>Stage</th><th>Lakeflow approach</th><th>Alternatives that mix cleanly</th></tr></thead>
+    <tbody>
+      <tr><td>Ingestion</td><td><b>Lakeflow Connect</b> (managed connectors, Auto Loader, Zerobus Ingest)</td><td>Partner tools (Fivetran, Qlik, Informatica); custom JDBC/REST notebooks</td></tr>
+      <tr><td>Transformation</td><td><b>Lakeflow Spark Declarative Pipelines</b> (streaming tables, materialized views, Auto CDC)</td><td>Procedural PySpark/SQL notebooks with manual <code>MERGE</code> and checkpoints; dbt models</td></tr>
+      <tr><td>Orchestration</td><td><b>Lakeflow Jobs</b>, or built-in pipeline/table schedules</td><td>Airflow, Azure Data Factory, external schedulers</td></tr>
+    </tbody>
+  </table>
+
+  <div class="parts p3">
+    <a href="core.html"><span class="n">Core</span><b>Concepts &amp; first pipeline</b><span>Pipeline vs. job, declarative graph, and a runnable 3-table example.</span></a>
+    <a href="ingestion.html"><span class="n">Ingestion</span><b>Lakeflow Connect</b><span>Connector families, cursors, database CDC gateways, and Zerobus.</span></a>
+    <a href="incremental.html"><span class="n">Incremental</span><b>Datasets, flows &amp; CDC</b><span>Streaming tables, MVs, Auto CDC, expectations, sinks, and choosing objects.</span></a>
+    <a href="operations.html"><span class="n">Operations</span><b>Jobs, logs &amp; recovery</b><span>Triggers, run-as security, event log queries, and safe backfills.</span></a>
+    <a href="connectors.html"><span class="n">Extensibility</span><b>Custom connectors</b><span>Python interface, offset termination protocol, testing, and deployment.</span></a>
+    <a href="connectors.html#legacy-dlt"><span class="n">Reference</span><b>DLT mapping &amp; glossary</b><span>Legacy DLT syntax translation, publishing modes, and official docs.</span></a>
+  </div>
+  <p class="sub mt">Code examples use one catalog per medallion layer and environment: <code>dev_bronze</code>, <code>dev_silver</code>, <code>dev_gold</code> (swapped via pipeline parameters <code>${env}</code> for QA/PRD).</p>
+</section>
+<section id="lakeflow-360" class="sec">
+  <div class="eyebrow">01.3 · Architecture</div>
+  <h2>How the pieces connect</h2>
+  <p class="lede">Click any component below to inspect its Databricks object, governance model, and role in the data flow.</p>
+  <div class="m360 rv" id="m360">
+    <div class="band jobs">Lakeflow Jobs · orchestration <span>schedules, file/table triggers, task DAGs, retries, alerts</span></div>
+    <div class="lane">
+      <div class="nd" data-i="src"><b>Sources</b>SaaS apps<br>Databases<br>Files, queues<br>Devices / APIs</div>
+      <div class="wire" style="--d:0s"><i></i><i></i></div>
+      <div class="nd conn" data-i="conn"><b>UC Connection</b>credentials and host, governed by <code>USE CONNECTION</code></div>
+      <div class="wire" style="--d:.4s"><i></i><i></i></div>
+      <div class="nd lc" data-i="lc"><b>Lakeflow Connect</b>managed connectors, CDC gateway, Zerobus</div>
+      <div class="wire" style="--d:.8s"><i></i><i></i></div>
+      <div class="nd lp" data-i="lp"><b>Lakeflow Pipelines</b><div class="zones" style="margin-top:6px"><div class="zl">bronze (raw)</div><div class="zs">silver (cleaned)</div><div class="zc">gold (business)</div><div class="zm">serving (BI / ML)</div></div></div>
+      <div class="wire" style="--d:1.2s"><i></i><i></i></div>
+      <div class="nd" data-i="use"><b>Consumers</b>BI / SQL<br>AI / Genie<br>Sinks (Kafka, APIs)</div>
+    </div>
+    <div class="band uc">Unity Catalog · governance <span>permissions, column/table lineage, tags, audit &amp; event logs</span></div>
+    <div class="m360-info" id="m360Info">Click any box above to see its role and Databricks object.</div>
+  </div>
+</section>
+<div class="pager"><span></span><a class="next-p" href="core.html"><span>Next</span><b>Core concepts & first pipeline &rarr;</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>

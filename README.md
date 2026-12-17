@@ -1,15 +1,19 @@
 # Engineering Guides
 
-Static site for technical engineering guides, built with plain HTML, centralized CSS, and minimal vanilla JS.
+A collection of Databricks engineering guides with interactive diagrams, working SQL/Python/YAML examples, and production runbooks.
 
-Currently live: **Unstructured and Specialized Files on Databricks** (`guides/bytes-to-insight/`), covering Unity Catalog volumes, the `FILE` type, Auto Loader, extraction patterns, and an end-to-end reference architecture.
+## Live Guides
+
+- **Unstructured and Specialized Files on Databricks** (`guides/bytes-to-insight/`) — Unity Catalog volumes, the `FILE` type, Auto Loader, extraction patterns, and an end-to-end reference architecture.
+- **Lakeflow: Ingest, Transform, Orchestrate** (`guides/lakeflow/`) — Lakeflow Connect, Spark Declarative Pipelines, Lakeflow Jobs, Auto CDC, expectations, event log observability, access control, safe migrations, and custom connectors.
 
 ## Layout
 
-- `index.html` — redirects to the active guide (swap to a directory page when more guides are added)
+- `index.html` — directory page linking to all guides
 - `assets/css/theme.css` — shared styling, light/dark themes, layout, and interactive components
 - `assets/js/theme.js` — sidebar navigation, active section tracking, copy-to-clipboard, and theme toggle
-- `guides/bytes-to-insight/` — guide pages and guide-specific diagrams
+- `guides/bytes-to-insight/` — Unstructured & Specialized Files guide (URL preserved at `/guides/bytes-to-insight/`)
+- `guides/lakeflow/` — Lakeflow engineering guide
 
 ## Local Preview
 
@@ -21,7 +25,7 @@ Open `http://localhost:8000/`.
 
 ## Adding Another Guide
 
-Create a folder under `guides/<name>/` and link `../../assets/css/theme.css` and `../../assets/js/theme.js` from each page.
+Create a folder under `guides/<name>/`, link `../../assets/css/theme.css` and `../../assets/js/theme.js` (or guide-specific assets), and add a card to `index.html`.
 
 ## Deployment
 

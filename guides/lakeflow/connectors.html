@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom connectors & reference — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Custom connectors & reference</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Extensibility &amp; reference</div><h1>Custom connectors and reference</h1><p class="lede">Implement the Python LakeflowConnect interface for unsupported sources, plus legacy DLT mapping, glossary, and official documentation.</p></section>
+<section id="connector-interface" class="sec">
+  <div class="eyebrow">05.1 · Contract <span class="badge beta">Beta</span></div>
+  <h2>The LakeflowConnect interface</h2>
+  <p class="lede">Implement one Python class that lists tables, returns schemas, declares ingestion mode (<code>snapshot</code>, <code>cdc</code>, <code>cdc_with_deletes</code>, or <code>append</code>), and yields records from an offset.</p>
+<pre class="code" data-lang="python">class LakeflowConnect:
+    def __init__(self, options: dict): ...
+    def list_tables(self) -&gt; list[str]: ...
+    def get_table_schema(self, table_name, table_options): ...          # -&gt; StructType
+    def read_table_metadata(self, table_name, table_options): ...       # -&gt; {"ingestion_type": "cdc", "primary_keys": ["id"], "cursor_field": "updated_at"}
+    def read_table(self, table_name, start_offset, table_options): ...  # -&gt; (iterator_of_dicts, end_offset)
+    def read_table_deletes(self, table_name, start_offset, table_options): ...  # only for cdc_with_deletes</pre>
+</section>
+<section id="offset-protocol" class="sec">
+  <div class="eyebrow">05.2 · Offsets</div>
+  <h2>The offset protocol</h2>
+  <p class="lede">The framework calls <code>read_table</code> repeatedly, passing the previous <code>end_offset</code> as the next <code>start_offset</code>. The loop terminates only when <code>end_offset == start_offset</code>. Returning a fresh timestamp with 0 rows causes an infinite update.</p>
+  <div class="sim rv" id="offSim">
+    <div class="sim-head"><h4>read_table() call sequence in one update</h4><span class="sub"><label><input type="checkbox" id="offBug"> simulate bug: end_offset = now()</label></span></div>
+    <div class="sim-ctl"><button class="btn pri" type="button" id="offNext">&#9654; Next call</button><button class="btn" type="button" id="offReset">&#8635; Reset</button></div>
+    <div class="sim-body"><table class="mini" id="offTbl"></table></div>
+    <div class="sim-log" id="offLog">First call of the first run receives <b>start_offset = None</b>.</div>
+  </div>
+</section>
+<section id="build-test-deploy" class="sec">
+  <div class="eyebrow">05.3 · Workflow</div>
+  <h2>Build, test, deploy</h2>
+  <ol class="steps rv">
+    <li><b>Probe the API:</b> verify auth, pagination, rate limits, and server-side cursor filtering.</li>
+    <li><b>Scaffold:</b> clone <code>databrickslabs/lakeflow-community-connectors</code>, copy <code>sources/example</code> to <code>sources/&lt;source&gt;</code>, and configure <code>connector_spec.yaml</code>.</li>
+    <li><b>Run generic tests:</b> <code>python -m pytest tests/generic/ --connector &lt;source&gt; --credentials credentials.json</code>.</li>
+    <li><b>Deploy:</b> upload packaged libraries to a UC volume, create the UC connection, and attach the ingestion pipeline into <code>dev_bronze.&lt;source&gt;</code>.</li>
+    <li><b>Verify twice:</b> run update 1 (initial load) and update 2 (must read only new/changed records).</li>
+  </ol>
+</section>
+<section id="community-lab" class="sec">
+  <div class="eyebrow">05.4 · Verification checklist</div>
+  <h2>Testing a community connector end to end</h2>
+  <ul class="check rv" id="labCheck">
+    <li>Locate the connector under <b>Add data &rarr; Community and custom connectors</b></li>
+    <li>Create a UC connection with sandbox credentials and grant <code>USE CONNECTION</code></li>
+    <li>Store connector libraries in a UC volume rather than a home folder</li>
+    <li>Create the ingestion pipeline targeting <code>dev_bronze.&lt;source&gt;</code></li>
+    <li>Run update 1 and record baseline row counts</li>
+    <li>Modify one record in the sandbox source and run update 2; confirm only that change was read in <code>flow_progress</code></li>
+  </ul>
+</section>
+<section id="private-vs-community" class="sec">
+  <div class="eyebrow">05.5 · Distribution</div>
+  <h2>Private vs. community connector</h2>
+  <div class="compare rv">
+    <div class="compare-side"><div class="compare-head left">Private (custom) connector</div><div class="compare-body"><ul><li>Lives in your Git repo and workspace only</li><li>Best for internal APIs, proprietary schemas, or regulated sources</li><li>You own maintenance and upgrades</li></ul></div></div>
+    <div class="compare-side"><div class="compare-head right">Community connector</div><div class="compare-body"><ul><li>Contributed via PR to <code>databrickslabs/lakeflow-community-connectors</code></li><li>Beta, community-maintained (no Databricks SLA)</li><li>Never include credentials or internal hostnames</li></ul></div></div>
+  </div>
+</section>
+<section id="legacy-dlt" class="sec">
+  <div class="eyebrow">RF.1 · Legacy DLT</div>
+  <h2>Coming from Delta Live Tables (DLT)</h2>
+  <p class="lede">Delta Live Tables was renamed to <b>Lakeflow Spark Declarative Pipelines</b>. Legacy <code>dlt</code> pipelines still run, and their output tables were always Delta tables. In new code, use <code>pyspark.pipelines</code>, default publishing mode (one pipeline can write to multiple catalogs/schemas), and explicit <code>AUTO CDC INTO</code> syntax.</p>
+  <table class="t rv">
+    <thead><tr><th>Legacy DLT</th><th>Current Lakeflow</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>import dlt</code></td><td><code>from pyspark import pipelines as dp</code></td><td>Part of open-source Apache Spark 4.1+</td></tr>
+      <tr><td><code>@dlt.table</code> (both kinds)</td><td><code>@dp.table</code> / <code>@dp.materialized_view</code></td><td>Explicit dataset type</td></tr>
+      <tr><td><code>dlt.apply_changes*</code></td><td><code>dp.create_auto_cdc*_flow</code></td><td>Same CDC semantics</td></tr>
+      <tr><td><code>CREATE LIVE TABLE</code></td><td><code>CREATE OR REFRESH MATERIALIZED VIEW</code></td><td></td></tr>
+      <tr><td><code>CREATE STREAMING LIVE TABLE</code></td><td><code>CREATE OR REFRESH STREAMING TABLE</code></td><td></td></tr>
+      <tr><td><code>APPLY CHANGES INTO</code></td><td><code>AUTO CDC INTO</code></td><td>Inside <code>CREATE FLOW</code></td></tr>
+      <tr><td><code>LIVE.my_table</code></td><td><code>my_table</code> or <code>catalog.schema.my_table</code></td><td><code>LIVE.</code> is ignored in default publishing mode</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="glossary" class="sec">
+  <div class="eyebrow">RF.2 · Glossary</div>
+  <h2>Glossary</h2>
+  <table class="t rv">
+    <tbody>
+      <tr><td>Lakeflow</td><td>Umbrella for Databricks data engineering: Connect, Pipelines, and Jobs.</td></tr>
+      <tr><td>Update</td><td>One execution of a pipeline (refresh, selective refresh, full refresh, or dry-run validate).</td></tr>
+      <tr><td>Dataset</td><td>Streaming table, materialized view, or view defined inside a pipeline.</td></tr>
+      <tr><td>Flow</td><td>Query moving data into a target (append, Auto CDC, replace, once, update).</td></tr>
+      <tr><td>Streaming table</td><td>Delta table fed by streaming flows; tracks progress via internal checkpoints.</td></tr>
+      <tr><td>Materialized view</td><td>Delta table holding a query result, refreshed incrementally on serverless where supported.</td></tr>
+      <tr><td>Auto CDC</td><td>Applies ordered change events or snapshot diffs into SCD1, SCD2, or bitemporal tables.</td></tr>
+      <tr><td>Expectation</td><td>Declarative row check with warn, drop, or fail behavior.</td></tr>
+      <tr><td>Event log</td><td>Structured Delta log of update progress, flow metrics, DQ counts, plans, and errors.</td></tr>
+      <tr><td>Ingestion gateway</td><td>Always-on classic-compute extractor for standard DB CDC, writing to a staging volume.</td></tr>
+      <tr><td>High-water mark</td><td>Largest cursor value already ingested by a query-based connector.</td></tr>
+      <tr><td>Zerobus Ingest</td><td>gRPC API for producers to push rows directly into a Unity Catalog table.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="official-docs" class="sec">
+  <div class="eyebrow">RF.3 · Documentation</div>
+  <h2>Official Databricks documentation</h2>
+  <div class="g2 rv">
+    <div class="card"><h3>Ingestion</h3><ul>
+      <li><a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/" target="_blank" rel="noopener">Lakeflow Connect overview</a></li>
+      <li><a href="https://docs.databricks.com/aws/en/ingestion/custom-connectors/" target="_blank" rel="noopener">Community and custom connectors</a></li>
+      <li><a href="https://github.com/databrickslabs/lakeflow-community-connectors" target="_blank" rel="noopener">lakeflow-community-connectors (GitHub)</a></li>
+    </ul></div>
+    <div class="card"><h3>Pipelines &amp; Jobs</h3><ul>
+      <li><a href="https://docs.databricks.com/aws/en/ldp/concepts/" target="_blank" rel="noopener">Pipeline concepts</a> · <a href="https://docs.databricks.com/aws/en/ldp/concepts/flows/" target="_blank" rel="noopener">Flows</a></li>
+      <li><a href="https://docs.databricks.com/aws/en/ldp/cdc/" target="_blank" rel="noopener">AUTO CDC APIs</a> · <a href="https://docs.databricks.com/aws/en/ldp/expectations/" target="_blank" rel="noopener">Expectations</a></li>
+      <li><a href="https://docs.databricks.com/aws/en/ldp/monitor-event-logs/" target="_blank" rel="noopener">Pipeline event log</a> · <a href="https://docs.databricks.com/aws/en/ldp/privileges/" target="_blank" rel="noopener">Privileges</a></li>
+      <li><a href="https://docs.databricks.com/aws/en/jobs/" target="_blank" rel="noopener">Lakeflow Jobs</a> · <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/" target="_blank" rel="noopener">Declarative Automation Bundles</a></li>
+    </ul></div>
+  </div>
+</section>
+<div class="pager"><a href="operations.html"><span>Previous</span><b>&larr; Operating pipelines</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>

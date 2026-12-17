@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingestion — Lakeflow Engineering Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="lakeflow.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="t">
+    <a class="back-all" href="../../">&larr; All guides</a>
+    <a href="index.html">Lakeflow: Ingest, Transform, Orchestrate</a>
+    <span>Ingestion</span>
+  </div>
+  <div class="top-actions"><button class="theme-toggle" id="themeToggle" type="button">&#9790; Dark</button></div>
+  <div class="bar" id="bar"></div>
+</header>
+
+<div class="layout">
+<nav class="side" id="side" aria-label="Guide contents">
+  <div class="navtools"><button id="navOpen" type="button">Expand all</button><button id="navClose" type="button">Collapse all</button></div>
+  <a class="navlink" href="index.html" data-sec>Scope and roadmap</a>
+  <div class="navsep"></div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Core concepts<span class="gs">Pipelines, jobs, graph</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="core.html#pipeline-vs-job" data-sec>Pipeline vs. job</a>
+      <a href="core.html#declarative-model" data-sec>Declarative vs. procedural</a>
+      <a href="core.html#first-pipeline" data-sec>Example 1: first pipeline</a>
+      <a href="core.html#pipeline-anatomy" data-sec>Anatomy of a definition</a>
+      <a href="core.html#dataflow-graph" data-sec>The dataflow graph</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Ingestion<span class="gs">Connect, CDC, Zerobus</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="ingestion.html#ingestion-options" data-sec>Managed vs. partner vs. DIY</a>
+      <a href="ingestion.html#connect-building-blocks" data-sec>Connection, connector, gateway</a>
+      <a href="ingestion.html#connector-families" data-sec>Connector families</a>
+      <a href="ingestion.html#saas-connectors" data-sec>SaaS connectors</a>
+      <a href="ingestion.html#query-based-connectors" data-sec>Query-based &amp; high-water mark</a>
+      <a href="ingestion.html#database-connectors" data-sec>Database CDC &amp; gateway</a>
+      <a href="ingestion.html#file-and-streaming-connectors" data-sec>Files &amp; streaming</a>
+      <a href="ingestion.html#zerobus-direct-write" data-sec>Zerobus direct write</a>
+      <a href="ingestion.html#ingestion-history-modes" data-sec>SCD at ingestion time</a>
+      <a href="ingestion.html#lab-ingest" data-sec>Example 2: incremental file ingest</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Incremental processing<span class="gs">Datasets, flows, CDC, DQ</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="incremental.html#pipeline-update-lifecycle" data-sec>Update lifecycle</a>
+      <a href="incremental.html#dataset-types" data-sec>Dataset types</a>
+      <a href="incremental.html#api-catalog" data-sec>API catalog</a>
+      <a href="incremental.html#flow-types" data-sec>Flow types</a>
+      <a href="incremental.html#auto-cdc-deep-dive" data-sec>Auto CDC simulator</a>
+      <a href="incremental.html#expectations" data-sec>Expectations</a>
+      <a href="incremental.html#sinks" data-sec>Sinks</a>
+      <a href="incremental.html#mv-incremental-refresh" data-sec>Materialized view refresh</a>
+      <a href="incremental.html#input-drives-object" data-sec>Input-driven design</a>
+      <a href="incremental.html#object-wizard" data-sec>Decision assistant</a>
+      <a href="incremental.html#lab-quality" data-sec>Example 3: quality &amp; Auto CDC</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Operating pipelines<span class="gs">Jobs, logs, access, recovery</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="operations.html#when-to-orchestrate" data-sec>When to wrap in a job</a>
+      <a href="operations.html#trigger-types" data-sec>Trigger types</a>
+      <a href="operations.html#standalone-st-mv" data-sec>Standalone ST &amp; MV</a>
+      <a href="operations.html#pipeline-settings" data-sec>Pipeline settings</a>
+      <a href="operations.html#behind-the-scenes" data-sec>What a pipeline creates</a>
+      <a href="operations.html#event-log" data-sec>Event log explorer</a>
+      <a href="operations.html#access-model" data-sec>Access &amp; permissions</a>
+      <a href="operations.html#migrate-and-backfill" data-sec>Move, rename &amp; backfill</a>
+      <a href="operations.html#lab-operate" data-sec>Example 4: schedule &amp; operate</a>
+    </div>
+  </div>
+  <div class="grp">
+    <button class="gh" type="button"><span class="gt">Custom connectors &amp; reference<span class="gs">SDK, DLT mapping, glossary</span></span><i class="chev"></i></button>
+    <div class="gl">
+      <a href="connectors.html#connector-interface" data-sec>LakeflowConnect interface</a>
+      <a href="connectors.html#offset-protocol" data-sec>Offset protocol</a>
+      <a href="connectors.html#build-test-deploy" data-sec>Build, test, deploy</a>
+      <a href="connectors.html#community-lab" data-sec>Testing a community connector</a>
+      <a href="connectors.html#private-vs-community" data-sec>Private vs. community</a>
+      <a href="connectors.html#legacy-dlt" data-sec>Coming from DLT</a>
+      <a href="connectors.html#glossary" data-sec>Glossary</a>
+      <a href="connectors.html#official-docs" data-sec>Official documentation</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+<section class="part" style="border-top:0;padding-top:16px"><div class="eyebrow">Ingestion</div><h1>Ingestion with Lakeflow Connect</h1><p class="lede">How data enters bronze: managed SaaS connectors, query-based cursors, log-based database CDC with gateways, file readers, and Zerobus direct writes.</p></section>
+<section id="ingestion-options" class="sec">
+  <div class="eyebrow">02.1 · Options</div>
+  <h2>Managed vs. partner vs. DIY ingestion</h2>
+  <p class="lede">Every ingestion path lands raw data in bronze (e.g., <code>dev_bronze.&lt;source&gt;</code>) before silver/gold transformations begin. Choose based on source support and operational ownership.</p>
+  <table class="t rv">
+    <thead><tr><th>Dimension</th><th>Managed (Lakeflow Connect)</th><th>Partner (Fivetran, Qlik, etc.)</th><th>DIY (Auto Loader, Kafka, Custom)</th></tr></thead>
+    <tbody>
+      <tr><td>Who maintains API/schema changes?</td><td>Databricks</td><td>Vendor</td><td>You</td></tr>
+      <tr><td>Compute</td><td>Serverless (plus classic gateway for standard DB CDC)</td><td>Vendor cloud / your agent</td><td>Your pipeline or job</td></tr>
+      <tr><td>Unity Catalog lineage</td><td>Native, source to table</td><td>From landed bronze table onward</td><td>Native if run inside a pipeline</td></tr>
+      <tr><td>Best for</td><td>Supported SaaS, databases, files, queues</td><td>Long-tail sources, existing vendor contracts</td><td>Files in your buckets, custom internal APIs, Kafka</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="connect-building-blocks" class="sec">
+  <div class="eyebrow">02.2 · Building blocks</div>
+  <h2>Connection, connector, ingestion pipeline, gateway</h2>
+  <p class="lede">A <b>UC Connection</b> stores credentials securely. A <b>connector</b> reads a specific source. An <b>ingestion pipeline</b> runs on a schedule to land tables in bronze. Standard database CDC adds an always-on <b>ingestion gateway</b> so log entries aren't lost between pipeline runs.</p>
+  <div class="hflow c4 rv">
+    <div class="fbox v z"><b>UC Connection</b>Host &amp; auth (OAuth, secrets). Governed by <code>USE CONNECTION</code>.<div class="fc">CREATE CONNECTION</div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="fbox am z"><b>Ingestion gateway</b>Standard DB CDC only. Classic compute in your VPC, always on.<div class="fc">gateway_definition</div></div>
+    <div class="wire" style="--d:.5s"><i></i><i></i></div>
+    <div class="fbox acc z"><b>Ingestion pipeline</b>Managed serverless pipeline. Reads source or staging volume.<div class="fc">ingestion_definition</div></div>
+    <div class="wire" style="--d:1s"><i></i><i></i></div>
+    <div class="fbox hl z"><b>Streaming tables</b>One per source object in <code>dev_bronze.&lt;source&gt;</code>.<div class="fc">SCD1 or SCD2</div></div>
+  </div>
+  <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL · Create connection</button><button type="button" data-t="yaml">YAML · Ingestion bundle</button></div>
+  <div class="pane" data-p="sql">
+<pre class="code" data-lang="sql"><span class="k">CREATE CONNECTION</span> sqlserver_orders_connection <span class="k">TYPE</span> sqlserver
+<span class="k">OPTIONS</span> (
+  host <span class="s">'orders-db.internal.example.com'</span>,
+  port <span class="s">'1433'</span>,
+  user <span class="n">secret</span>(<span class="s">'ingestion'</span>, <span class="s">'orders_user'</span>),
+  password <span class="n">secret</span>(<span class="s">'ingestion'</span>, <span class="s">'orders_password'</span>)
+);
+<span class="k">GRANT USE CONNECTION ON CONNECTION</span> sqlserver_orders_connection <span class="k">TO</span> `data-engineers`;</pre></div>
+  <div class="pane" data-p="yaml" hidden>
+<pre class="code" data-lang="yaml"><span class="n">resources</span>:
+  <span class="n">pipelines</span>:
+    <span class="n">salesforce_ingestion</span>:
+      <span class="n">name</span>: salesforce_ingestion_${bundle.target}
+      <span class="n">catalog</span>: ${var.env}_bronze
+      <span class="n">schema</span>: salesforce
+      <span class="n">ingestion_definition</span>:
+        <span class="n">connection_name</span>: salesforce_connection
+        <span class="n">objects</span>:
+          - <span class="n">table</span>:
+              <span class="n">source_schema</span>: objects
+              <span class="n">source_table</span>: Account
+              <span class="n">destination_catalog</span>: ${var.env}_bronze
+              <span class="n">destination_schema</span>: salesforce
+              <span class="n">table_configuration</span>:
+                <span class="n">scd_type</span>: SCD_TYPE_2</pre></div></div>
+</section>
+<section id="connector-families" class="sec">
+  <div class="eyebrow">02.3 · Taxonomy</div>
+  <h2>Connector families</h2>
+  <p class="lede">Databricks adds new connectors regularly (check <b>Add data</b> in your workspace or the <a href="https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/" target="_blank" rel="noopener">Lakeflow Connect docs</a>), but every connector falls into one of these patterns:</p>
+  <table class="t rv">
+    <thead><tr><th>Family</th><th>How it reads</th><th>Examples</th><th>Extra infrastructure</th></tr></thead>
+    <tbody>
+      <tr><td>SaaS</td><td>Vendor REST/bulk APIs, incremental by cursor or modified time</td><td>Salesforce, Workday, ServiceNow, HubSpot, Jira, Zendesk</td><td>None</td></tr>
+      <tr><td>Database: standard CDC</td><td>Reads DB change log (binlog, WAL, CDC tables, redo)</td><td>SQL Server, MySQL, PostgreSQL, Oracle</td><td><b>Gateway + staging volume</b></td></tr>
+      <tr><td>Database: integrated CDC</td><td>Same change log, extracted directly inside serverless pipeline</td><td>MySQL; SQL Server &amp; Oracle where enabled</td><td>None</td></tr>
+      <tr><td>Query-based</td><td>SQL query with a cursor column (<code>WHERE updated_at &gt; :hwm</code>)</td><td>Oracle, Teradata, SQL Server, MySQL, PostgreSQL, Federation</td><td>None</td></tr>
+      <tr><td>File source</td><td>Lists and downloads files from external file services</td><td>SharePoint / OneDrive, Google Drive, SFTP</td><td>None</td></tr>
+      <tr><td>Streaming</td><td>Consumes message brokers</td><td>Kafka, Event Hubs</td><td>None</td></tr>
+      <tr><td>Community / custom <span class="badge beta">Beta</span></td><td>Python <code>LakeflowConnect</code> interface</td><td>Any REST/API source</td><td>None; you maintain the code</td></tr>
+      <tr><td>Zerobus Ingest</td><td>Producers push rows directly over gRPC</td><td>IoT, app telemetry, clickstream</td><td>None; no broker</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="saas-connectors" class="sec">
+  <div class="eyebrow">02.4 · SaaS</div>
+  <h2>SaaS connectors</h2>
+  <p class="lede">SaaS connectors authenticate via OAuth or service accounts, paginate vendor APIs, respect rate limits, and land one streaming table per selected object. Watch out for objects that do not support incremental modified timestamps (requiring full snapshots per run), API quota sharing with other integrations, and formula fields that update without bumping <code>SystemModstamp</code>.</p>
+</section>
+<section id="query-based-connectors" class="sec">
+  <div class="eyebrow">02.5 · Query-based</div>
+  <h2>Query-based connectors and the high-water mark</h2>
+  <p class="lede">When you cannot enable database CDC, query-based connectors track a monotonically increasing cursor column (the <b>high-water mark</b>) and query <code>WHERE updated_at &gt; :hwm</code>. If a row updates without bumping the cursor, the connector misses it.</p>
+  <div class="sim rv" id="hwmSim">
+    <div class="sim-head"><h4>Interactive: cursor column and high-water mark</h4><span class="sub" id="hwmVal">high-water mark: none</span></div>
+    <div class="sim-ctl">
+      <button class="btn pri" type="button" data-a="run">&#9654; Run ingestion</button>
+      <button class="btn" type="button" data-a="ins">+ Insert row</button>
+      <button class="btn" type="button" data-a="upd">&#9998; Update row (cursor bumped)</button>
+      <button class="btn warn" type="button" data-a="bad">&#9888; Update row (cursor NOT bumped)</button>
+      <button class="btn" type="button" data-a="reset">&#8635; Reset</button>
+    </div>
+    <div class="sim-body c2">
+      <div><div class="lbl"><span>Source table (SQL Server)</span><span>cursor = updated_at</span></div><table class="mini" id="hwmSrc"></table></div>
+      <div><div class="lbl"><span>Bronze streaming table (SCD1)</span><span>red = stale</span></div><table class="mini" id="hwmTgt"></table></div>
+    </div>
+    <div class="sim-log" id="hwmLog">Click <b>Run ingestion</b> for the first (full) load.</div>
+  </div>
+  <p class="sub mt">For SCD1/SCD2 with a timestamp cursor, each run re-reads a short lookback window below the mark to catch late-committing transactions and reconciles them idempotently.</p>
+</section>
+<section id="database-connectors" class="sec">
+  <div class="eyebrow">02.6 · Database CDC</div>
+  <h2>Database CDC and the ingestion gateway</h2>
+  <p class="lede">In standard CDC, an always-on <b>gateway</b> (classic compute in your VPC) reads the database change log continuously and writes change files to a Unity Catalog <b>staging volume</b>. The serverless <b>ingestion pipeline</b> wakes up on your schedule to apply them. Stop the gateway longer than the source's log retention and incremental capture breaks.</p>
+  <div class="sim rv" id="gwSim">
+    <div class="sim-head"><h4>Live simulation: standard CDC with gateway</h4><span class="sub">try stopping the gateway</span></div>
+    <div class="sim-ctl">
+      <button class="btn pri" type="button" id="gwPlay">&#10074;&#10074; Pause</button>
+      <button class="btn" type="button" id="gwRun">&#9654; Run ingestion pipeline now</button>
+      <button class="btn warn" type="button" id="gwStop">&#9632; Stop gateway</button>
+      <button class="btn" type="button" id="gwReset">&#8635; Reset</button>
+    </div>
+    <div class="sim-body" style="grid-template-columns:repeat(5,1fr);gap:10px">
+      <div class="fbox am"><b>Source DB</b>OLTP writes<div class="fc" id="gwDb">0 changes</div></div>
+      <div class="fbox"><b>Change log</b>binlog / WAL<div class="fc" id="gwLog">backlog 0</div><div class="fc">retention 12</div></div>
+      <div class="fbox v" id="gwGate"><b>Gateway</b>classic, continuous<div class="fc" id="gwGateS">RUNNING</div></div>
+      <div class="fbox acc"><b>Staging volume</b>UC volume<div class="fc" id="gwStage">0 staged</div></div>
+      <div class="fbox hl"><b>Bronze ST</b>serverless pipeline<div class="fc" id="gwTgt">0 applied</div></div>
+    </div>
+    <div class="sim-log" id="gwLogMsg">Changes flow into the log; the gateway stages them; every 8 ticks the scheduled pipeline applies them.</div>
+  </div>
+  <table class="t mt rv">
+    <thead><tr><th>Source</th><th>Change log required</th><th>Retention / operational watchout</th></tr></thead>
+    <tbody>
+      <tr><td>SQL Server</td><td>Change Tracking (tables with PK) or Change Data Capture</td><td>CDC cleanup job retention; DDL handling</td></tr>
+      <tr><td>MySQL</td><td>Row-based binlog, GTID recommended</td><td><code>binlog_expire_logs_seconds</code></td></tr>
+      <tr><td>PostgreSQL</td><td>Logical replication (replication slot + publication)</td><td>Unread replication slots grow WAL on primary</td></tr>
+      <tr><td>Oracle</td><td>Supplemental logging, redo / LogMiner access</td><td>Archive log retention</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="file-and-streaming-connectors" class="sec">
+  <div class="eyebrow">02.7 · Files &amp; streams</div>
+  <h2>File sources and streaming buses</h2>
+  <p class="lede">Managed file connectors pull from SharePoint, Google Drive, or SFTP. If files already land in your cloud storage or a UC volume, use Auto Loader (<code>read_files</code> / <code>cloudFiles</code>) directly inside a pipeline. For Kafka or Event Hubs, use <code>spark.readStream.format("kafka")</code>.</p>
+  <div class="tabs rv"><div class="tabbar"><button type="button" class="on" data-t="sql">SQL · Auto Loader</button><button type="button" data-t="py">Python · Kafka</button></div>
+  <div class="pane" data-p="sql">
+<pre class="code" data-lang="sql"><span class="k">CREATE OR REFRESH STREAMING TABLE</span> dev_bronze.app_events.ClickEvent
+<span class="k">AS SELECT</span> *, _metadata.file_path <span class="k">AS</span> source_file_path, current_timestamp() <span class="k">AS</span> ingested_ts
+<span class="k">FROM STREAM</span> <span class="n">read_files</span>(<span class="s">'/Volumes/dev_bronze/app_events/click_event/'</span>, format =&gt; <span class="s">'json'</span>);</pre></div>
+  <div class="pane" data-p="py" hidden>
+<pre class="code" data-lang="python"><span class="k">from</span> pyspark <span class="k">import</span> pipelines <span class="k">as</span> dp
+
+<span class="d">@dp.table</span>(name=<span class="s">"dev_bronze.commerce_events.OrderEvent"</span>)
+<span class="k">def</span> <span class="n">order_event</span>():
+    <span class="k">return</span> (spark.readStream.format(<span class="s">"kafka"</span>)
+            .option(<span class="s">"kafka.bootstrap.servers"</span>, spark.conf.get(<span class="s">"kafka_brokers"</span>))
+            .option(<span class="s">"subscribe"</span>, <span class="s">"order-events"</span>)
+            .load()
+            .selectExpr(<span class="s">"CAST(key AS STRING) AS key"</span>, <span class="s">"CAST(value AS STRING) AS value"</span>, <span class="s">"timestamp"</span>))</pre></div></div>
+</section>
+<section id="zerobus-direct-write" class="sec">
+  <div class="eyebrow">02.8 · Push-based</div>
+  <h2>Zerobus Ingest: direct push into a table</h2>
+  <p class="lede">Other connectors pull from a source. <b>Zerobus Ingest</b> lets application producers (Python, Java, Go, TypeScript, Rust SDKs) push Protobuf-typed records directly into a Unity Catalog Delta table over gRPC—no intermediate Kafka cluster required.</p>
+  <div class="hflow c3 rv">
+    <div class="fbox am z"><b>Producers</b>services, IoT, telemetry<div class="fc">Zerobus SDK</div></div>
+    <div class="wire"><i></i><i></i></div>
+    <div class="fbox acc z"><b>Zerobus endpoint</b>gRPC stream, acks, retries<div class="fc">schema from UC table</div></div>
+    <div class="wire" style="--d:.5s"><i></i><i></i></div>
+    <div class="fbox hl z"><b>Bronze Delta table</b>queryable in seconds<div class="fc">downstream pipelines read it</div></div>
+  </div>
+</section>
+<section id="ingestion-history-modes" class="sec">
+  <div class="eyebrow">02.9 · History modes</div>
+  <h2>SCD Type 1 vs. Type 2 at ingestion</h2>
+  <p class="lede">Managed connectors support per-table history modes: <code>SCD_TYPE_1</code> keeps only the latest state per primary key, <code>SCD_TYPE_2</code> tracks every version with <code>__START_AT</code> and <code>__END_AT</code>, and <code>APPEND_ONLY</code> (query-based) inserts without merging.</p>
+  <div class="compare rv">
+    <div class="compare-side"><div class="compare-head left">SCD Type 1: latest state</div><div class="compare-body"><table class="mini"><tr><th>Id</th><th>City</th></tr><tr><td>C1</td><td>Boston</td></tr><tr><td>C2</td><td>Austin</td></tr></table></div></div>
+    <div class="compare-side"><div class="compare-head right">SCD Type 2: full history</div><div class="compare-body"><table class="mini"><tr><th>Id</th><th>City</th><th>__START_AT</th><th>__END_AT</th></tr><tr class="closed"><td>C1</td><td>Seattle</td><td>t1</td><td>t4</td></tr><tr><td>C1</td><td>Boston</td><td>t4</td><td>null</td></tr><tr><td>C2</td><td>Austin</td><td>t2</td><td>null</td></tr></table></div></div>
+  </div>
+</section>
+<section id="lab-ingest" class="sec">
+  <div class="eyebrow">02.10 · Example 2 · hands-on</div>
+  <h2>Example: incremental file ingestion</h2>
+  <p class="lede">Create a volume, upload two CSV files (<code>orders_001.csv</code>, <code>orders_002.csv</code>), run the pipeline, then upload <code>orders_003.csv</code> and run it again. Only the third file is read.</p>
+<pre class="code" data-lang="sql">CREATE SCHEMA IF NOT EXISTS dev_bronze.lab;
+CREATE VOLUME IF NOT EXISTS dev_bronze.lab.orders_incoming;
+
+-- Pipeline definition:
+CREATE OR REFRESH STREAMING TABLE dev_bronze.lab.orders AS
+SELECT * FROM STREAM read_files(
+  '/Volumes/dev_bronze/lab/orders_incoming/',
+  format =&gt; 'csv');</pre>
+  <p class="mt">Sample CSV payload:</p>
+<pre class="code" data-lang="csv">order_id,customer_id,amount,status,order_ts
+1001,501,120.50,NEW,2026-12-01T09:12:00
+1002,502,75.00,NEW,2026-12-01T09:41:00
+1003,501,12.99,CANCELLED,2026-12-01T10:02:00</pre>
+</section>
+<div class="pager"><a href="core.html"><span>Previous</span><b>&larr; Core concepts</b></a><a class="next-p" href="incremental.html"><span>Next</span><b>Incremental processing &rarr;</b></a></div>
+</div>
+</main>
+</div>
+
+<script src="../../assets/js/theme.js"></script>
+<script src="lakeflow.js"></script>
+</body>
+</html>
