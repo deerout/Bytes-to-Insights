@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scope and roadmap — Lakeflow Engineering Guide</title>
+<title>Scope and roadmap | Lakeflow Engineering Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/theme.css">
@@ -163,9 +163,9 @@
       <text class="t" x="500" y="400" text-anchor="middle" font-size="28" font-weight="700">You declare. <tspan class="th">The engine runs.</tspan></text>
     </svg>
   </figure>
-  <p class="lede">In data engineering, <i>data pipeline</i> is a broad term—usually a sequence of steps that move and transform data from source to target, or simply an ETL/ELT process when the goal is data processing. As analytics, ML, and AI workloads have evolved, pipelines have grown beyond moving tables into end-to-end workflows aimed at serving downstream models, applications, and decisions. In Databricks, that workflow splits into three parts: <b>Lakeflow Connect</b> brings data in, <b>Lakeflow Spark Declarative Pipelines</b> transforms it into governed tables, and <b>Lakeflow Jobs</b> schedules and sequences tasks.</p>
+  <p class="lede">In data engineering, <i>data pipeline</i> is a broad term: a sequence of steps that move and transform data from source to target, or an ETL/ELT process. With analytics, ML, and AI workloads, pipelines often serve downstream models, applications, and decisions as well. In Databricks, that workflow splits into three parts: <b>Lakeflow Connect</b> brings data in, <b>Lakeflow Spark Declarative Pipelines</b> transforms it into governed tables, and <b>Lakeflow Jobs</b> schedules and sequences tasks.</p>
 
-  <div class="callout"><b>Spark Declarative Pipelines vs. Lakeflow pipelines:</b> <b>Apache Spark™ Declarative Pipelines (SDP)</b> is the open-source framework in Apache Spark for building batch and streaming pipelines in SQL and Python (<code>pyspark.pipelines</code>). <b>Lakeflow pipelines</b> are built on SDP and interoperable with it—extending the framework with Databricks capabilities (like <code>AUTO CDC</code>, expectations, and managed serverless operations) and running on the performance-optimized Databricks Runtime.</div>
+  <div class="callout"><b>Spark Declarative Pipelines vs. Lakeflow pipelines:</b> <b>Apache Spark™ Declarative Pipelines (SDP)</b> is the open-source framework in Apache Spark for building batch and streaming pipelines in SQL and Python (<code>pyspark.pipelines</code>). <b>Lakeflow pipelines</b> are built on SDP and interoperable with it. They extend the framework with Databricks features (like <code>AUTO CDC</code>, expectations, and managed serverless operations) and run on the performance-optimized Databricks Runtime.</div>
 
   <table class="t mt">
     <thead><tr><th>Stage</th><th>Lakeflow approach</th><th>Alternatives that mix cleanly</th></tr></thead>

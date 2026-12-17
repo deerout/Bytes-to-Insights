@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Incremental processing — Lakeflow Engineering Guide</title>
+<title>Incremental processing | Lakeflow Engineering Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/theme.css">
@@ -423,7 +423,7 @@ REFRESH MATERIALIZED VIEW dev_gold.product_insight.daily_product_activity;</pre>
 <span class="k">AS SELECT</span> * <span class="k">FROM</span>
   (<span class="k">SELECT</span> <span class="n">count</span>(*) <span class="k">AS</span> source_count <span class="k">FROM</span> dev_bronze.ecommerce.SalesOrder),
   (<span class="k">SELECT</span> <span class="n">count</span>(*) <span class="k">AS</span> clean_count  <span class="k">FROM</span> dev_silver.commerce.order_clean);</pre></div></div>
-  <p class="sub mt">Expectations work on streaming tables, materialized views, and temporary views—not on sinks, <code>AUTO CDC FROM SNAPSHOT</code>, or <code>REPLACE WHERE</code> targets.</p>
+  <p class="sub mt">Expectations work on streaming tables, materialized views, and temporary views. They are not supported on sinks, <code>AUTO CDC FROM SNAPSHOT</code>, or <code>REPLACE WHERE</code> targets.</p>
 </section>
 <section id="sinks" class="sec">
   <div class="eyebrow">03.7 · Sinks</div>

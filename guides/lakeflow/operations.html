@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Operating pipelines — Lakeflow Engineering Guide</title>
+<title>Operating pipelines | Lakeflow Engineering Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/theme.css">
@@ -249,7 +249,7 @@ WHERE level = 'ERROR' ORDER BY timestamp DESC;</pre></div></div>
   <h2>Move, rename, or redesign without losing history</h2>
   <p class="lede">A streaming table's rows live in Unity Catalog, while its checkpoint offsets are internal to the pipeline. If your source has already purged old events, either move the table to another pipeline via <code>pipelines.pipelineId</code>, or seed the new table once (<code>INSERT INTO ONCE</code>) and start the live flow at the exact <code>endOffset</code> from the old event log.</p>
   <div class="sim rv" id="cutSim">
-    <div class="sim-head"><h4>Cutover simulator: source purged e1–e6</h4><span class="sub">pick a strategy</span></div>
+    <div class="sim-head"><h4>Cutover simulator: source purged e1 to e6</h4><span class="sub">pick a strategy</span></div>
     <div class="cut-bar" id="cutBar">
       <button class="chip" type="button" data-s="replay">1 · Replay source</button>
       <button class="chip" type="button" data-s="latest">2 · Start at latest</button>

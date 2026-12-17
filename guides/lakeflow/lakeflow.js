@@ -418,10 +418,10 @@ $$('#m360 .nd').forEach(function(n){n.addEventListener('click',function(){$$('#m
   var N=12,PURGED=6,STOP=9,LATE=10;
   function rg(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r;}
   var S={
-    replay:{seed:[],live:rg(PURGED+1,N),m:'The new flow reads everything the source still has. e1\u2013e6 were purged, so they are gone for good.'},
+    replay:{seed:[],live:rg(PURGED+1,N),m:'The new flow reads everything the source still has. e1 to e6 were purged, so they are gone for good.'},
     latest:{seed:[],live:rg(LATE+1,N),m:'A new checkpoint defaults to "latest". Everything before start, including e10, is missing.'},
-    seedlatest:{seed:rg(1,STOP),live:rg(LATE+1,N),m:'The seed brings e1\u2013e9 from the old table, but the live flow started at latest. e10 falls into the gap.'},
-    handover:{seed:rg(1,STOP),live:rg(STOP+1,N),m:'The seed brings e1\u2013e9; the live flow starts at the endOffset of the old flow\'s last batch, read from the event log. Complete, no overlap.'},
+    seedlatest:{seed:rg(1,STOP),live:rg(LATE+1,N),m:'The seed brings e1 to e9 from the old table, but the live flow started at latest. e10 falls into the gap.'},
+    handover:{seed:rg(1,STOP),live:rg(STOP+1,N),m:'The seed brings e1 to e9; the live flow starts at the endOffset of the old flow\'s last batch, read from the event log. Complete, no overlap.'},
     overlap:{seed:rg(1,STOP),live:rg(STOP-1,N),m:'The live flow started two events early. In an append-only table, e8 and e9 now exist twice. Deduplicate or use an upsert target.'},
     cdc:{seed:rg(1,STOP),live:rg(STOP-1,N),dd:1,m:'Same early start, but the target upserts by key (Auto CDC). Replayed e8 and e9 overwrite themselves. Overlap is harmless.'}
   };
