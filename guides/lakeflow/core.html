@@ -172,7 +172,7 @@
   <div class="callout rv"><b>When procedural is still better:</b> use a <b>Lakeflow Job</b> (<code>for_each_task</code>, <code>condition_task</code>, or notebooks) when control flow happens <i>between</i> execution steps (branching on row counts, calling external APIs mid-run, or computing the table list dynamically at runtime).</div>
 </section>
 <section id="first-pipeline" class="sec">
-  <div class="eyebrow">Example 1 · hands-on</div>
+  <div class="eyebrow">Hands-on example</div>
   <h2>Your first pipeline: bronze &rarr; silver &rarr; gold</h2>
   <p class="lede">Create a pipeline named <code>events_pipeline_dev</code> (serverless, pointing at your dev catalog), attach a SQL notebook with the three statements below, and click <b>Start</b>. The sample dataset ships in every Databricks workspace.</p>
 <pre class="code" data-lang="sql">CREATE SCHEMA IF NOT EXISTS dev_bronze.events;

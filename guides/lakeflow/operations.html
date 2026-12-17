@@ -181,15 +181,15 @@
     <div class="sim-head"><h4>Deploy + first update of <code>clickstream_silver_dev</code></h4><span class="sub" id="artStep"></span></div>
     <div class="sim-ctl"><button class="btn pri" type="button" id="artGo">&#9654; Deploy and run</button><button class="btn" type="button" id="artReset">&#8635; Reset</button></div>
     <div class="sim-body"><div class="art" id="artGrid">
-      <div class="a"><h4>1. Pipeline object</h4><p>Settings, source paths, run-as identity, ACLs.</p><div class="loc">workspace · pipeline_id 9d1c…e4</div><span class="vis pub">VISIBLE</span></div>
-      <div class="a"><h4>2. Published datasets</h4><p>Delta tables with type <code>STREAMING_TABLE</code> or <code>MATERIALIZED_VIEW</code>.</p><div class="loc">dev_silver.app_events.click_event</div><span class="vis pub">PUBLISHED</span></div>
-      <div class="a hid"><h4>3. Event log table</h4><p>Hidden Delta table in default catalog/schema; query via <code>event_log()</code> or publish by name.</p><div class="loc">dev_silver.app_events.event_log_9d1c…</div><span class="vis hide">HIDDEN</span></div>
-      <div class="a hid"><h4>4. Checkpoints &amp; state</h4><p>Managed per flow; reset only on full refresh.</p><div class="loc">pipeline-managed storage</div><span class="vis hide">HIDDEN</span></div>
-      <div class="a hid"><h4>5. __databricks_internal</h4><p>Reserved catalog for internal MV backing state. Never query or alter it.</p><div class="loc">__databricks_internal.*</div><span class="vis hide">RESERVED</span></div>
-      <div class="a hid"><h4>6. Auto Loader schema</h4><p>Inferred schemas and evolution stored at the event log location.</p><div class="loc">event log location</div><span class="vis hide">HIDDEN</span></div>
-      <div class="a hid"><h4>7. Private datasets</h4><p>Materialized but not published to Unity Catalog.</p><div class="loc">wip_product_category_match</div><span class="vis hide">PIPELINE ONLY</span></div>
-      <div class="a none"><h4>8. Temporary views</h4><p>Evaluated inline during updates; nothing stored.</p><div class="loc">customer_change_clean</div><span class="vis no">NOT STORED</span></div>
-      <div class="a"><h4>9. Lineage &amp; system tables</h4><p>Table lineage in UC; metadata in <code>system.lakeflow.pipelines</code>.</p><div class="loc">system.lakeflow.pipelines</div><span class="vis pub">VISIBLE</span></div>
+      <div class="a"><h4>Pipeline object</h4><p>Settings, source paths, run-as identity, ACLs.</p><div class="loc">workspace · pipeline_id 9d1c…e4</div><span class="vis pub">VISIBLE</span></div>
+      <div class="a"><h4>Published datasets</h4><p>Delta tables with type <code>STREAMING_TABLE</code> or <code>MATERIALIZED_VIEW</code>.</p><div class="loc">dev_silver.app_events.click_event</div><span class="vis pub">PUBLISHED</span></div>
+      <div class="a hid"><h4>Event log table</h4><p>Hidden Delta table in default catalog/schema; query via <code>event_log()</code> or publish by name.</p><div class="loc">dev_silver.app_events.event_log_9d1c…</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>Checkpoints &amp; state</h4><p>Managed per flow; reset only on full refresh.</p><div class="loc">pipeline-managed storage</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>__databricks_internal</h4><p>Reserved catalog for internal MV backing state. Never query or alter it.</p><div class="loc">__databricks_internal.*</div><span class="vis hide">RESERVED</span></div>
+      <div class="a hid"><h4>Auto Loader schema</h4><p>Inferred schemas and evolution stored at the event log location.</p><div class="loc">event log location</div><span class="vis hide">HIDDEN</span></div>
+      <div class="a hid"><h4>Private datasets</h4><p>Materialized but not published to Unity Catalog.</p><div class="loc">wip_product_category_match</div><span class="vis hide">PIPELINE ONLY</span></div>
+      <div class="a none"><h4>Temporary views</h4><p>Evaluated inline during updates; nothing stored.</p><div class="loc">customer_change_clean</div><span class="vis no">NOT STORED</span></div>
+      <div class="a"><h4>Lineage &amp; system tables</h4><p>Table lineage in UC; metadata in <code>system.lakeflow.pipelines</code>.</p><div class="loc">system.lakeflow.pipelines</div><span class="vis pub">VISIBLE</span></div>
     </div></div>
     <div class="sim-log" id="artLog">Nothing deployed yet.</div>
   </div>
@@ -312,7 +312,7 @@ dp.create_streaming_table(name=TARGET, table_properties={<span class="s">"pipeli
 <span class="c">-- 3. Add definition to destination pipeline (remove ONCE backfill flows first)</span></pre></div></div>
 </section>
 <section id="lab-operate" class="sec">
-  <div class="eyebrow">Example 4 · hands-on</div>
+  <div class="eyebrow">Hands-on example</div>
   <h2>Example: schedule, monitor, and grant access</h2>
   <p class="lede">Wrap <code>events_pipeline_dev</code> in a Lakeflow Job (daily schedule or file-arrival trigger), query its event log, and grant analysts read-only access to gold.</p>
 <pre class="code" data-lang="sql">-- 1. Inspect the last update in the event log view
